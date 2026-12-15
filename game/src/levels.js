@@ -13,7 +13,7 @@ export const LEVELS = [
             { x: 320, y: 155, r: 32, type: 'removed' },      // hanging sign
       { x: 910, y: 300, r: 50, type: 'moved' },       // stall crate
       { x: 1100, y: 500, r: 35, type: 'resized' },    // barrel
-      { x: 350, y: 595, r: 38, type: 'added' },       // foreground lantern
+      { x: 350, y: 560, r: 24, type: 'added' },       // foreground barrel
       { x: 760, y: 515, r: 24, type: 'added' },       // extra crate
     ],
   },

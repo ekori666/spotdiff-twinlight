@@ -60,7 +60,7 @@ function guessAt(x, y, panel) {
 function handleTitleClick(x, y) {
   const cx = FIELD.width / 2;
   const cardY = 110, cardH = 520;
-  const btnY = cardY + 290;
+  const btnY = cardY + 312;
   if (x >= cx - 130 && x <= cx + 130 && y >= btnY && y <= btnY + 44) {
     state.levelIndex = 0; resetLevel(); state.screen = 'play'; startLevel(0);
     return;

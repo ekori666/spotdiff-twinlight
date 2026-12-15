@@ -288,7 +288,7 @@ export function createRenderer(canvas) {
     }
     text('Every difference is fair: removed, recoloured, moved, resized, flipped or added.', cx, ry + 6, 12, PALETTE.hint, 'center', '700');
     // start button
-    const btnY = cardY + 290;
+    const btnY = cardY + 312;
     roundRect(cx - 130, btnY, 260, 44, 12, 'rgba(255,209,102,0.25)', 'rgba(255,209,102,0.6)');
     text('Open the night market', cx, btnY + 22, 16, PALETTE.accent, 'center', '800');
     // level-select pills below button
