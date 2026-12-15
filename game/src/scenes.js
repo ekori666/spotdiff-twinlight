@@ -1,0 +1,717 @@
+// Six handcrafted scenes. Each draw function paints a dense 1280x720 illustration into ctx.
+// `changed` selects the altered panel (right); `t` is the shared, frozen-for-shots idle phase.
+// Differences are real visual changes embedded in the drawing, listed in LEVELS (data/levels.js).
+
+import { FIELD } from './config.js';
+
+export const SCENE_IDS = ['garden', 'kitchen', 'beach', 'market', 'library', 'aquarium'];
+
+function grad(ctx, x0, y0, x1, y1, stops) {
+  const g = ctx.createLinearGradient(x0, y0, x1, y1);
+  for (const s of stops) g.addColorStop(s[0], s[1]);
+  return g;
+}
+
+function rr(ctx, x, y, w, h, r, fill, stroke) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+}
+
+function circle(ctx, x, y, r, fill, stroke) {
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+}
+
+function text(ctx, s, x, y, size, color, align = 'left', weight = 'bold') {
+  ctx.font = `${weight} ${size}px "Trebuchet MS", system-ui, sans-serif`;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(s, x, y);
+}
+
+// ---------- helpers for repeated props ----------
+
+function drawPlant(ctx, x, y, size, hue) {
+  // pot
+  ctx.fillStyle = '#8b5a3c';
+  ctx.fillRect(x - size * 0.35, y, size * 0.7, size * 0.45);
+  ctx.fillStyle = '#6b4028';
+  ctx.fillRect(x - size * 0.4, y - 4, size * 0.8, 6);
+  // leaves
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + 0.3;
+    ctx.fillStyle = hue;
+    ctx.beginPath();
+    ctx.ellipse(x + Math.cos(a) * size * 0.35, y - size * 0.25 + Math.sin(a) * size * 0.2, size * 0.28, size * 0.16, a, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = '#2d7a3e';
+  circle(ctx, x, y - size * 0.3, size * 0.18, '#2d7a3e');
+}
+
+function drawTable(ctx, x, y, w) {
+  ctx.fillStyle = '#d9a066';
+  rr(ctx, x, y, w, 14, 4, '#d9a066');
+  ctx.fillStyle = '#a06a3a';
+  ctx.fillRect(x + 6, y + 14, 6, 34);
+  ctx.fillRect(x + w - 12, y + 14, 6, 34);
+}
+
+function drawChair(ctx, x, y, color) {
+  ctx.fillStyle = color;
+  rr(ctx, x, y, 26, 12, 3, color);
+  ctx.fillRect(x, y - 22, 4, 22);
+  ctx.fillRect(x + 22, y - 22, 4, 22);
+}
+
+function drawLantern(ctx, x, y, color, lit, t) {
+  const sway = Math.sin(t * 1.2 + x * 0.01) * 2;
+  ctx.strokeStyle = '#3a2a1a';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(x, y - 20);
+  ctx.lineTo(x + sway * 0.3, y);
+  ctx.stroke();
+  ctx.fillStyle = '#3a2a1a';
+  ctx.fillRect(x - 3 + sway * 0.3, y - 2, 6, 4);
+  if (lit) {
+    const g = ctx.createRadialGradient(x + sway * 0.3, y + 8, 2, x + sway * 0.3, y + 8, 28);
+    g.addColorStop(0, color);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(x - 28 + sway * 0.3, y - 20, 56, 56);
+    ctx.fillStyle = color;
+    circle(ctx, x + sway * 0.3, y + 8, 6, color);
+  } else {
+    ctx.fillStyle = '#555';
+    circle(ctx, x + sway * 0.3, y + 8, 6, '#555');
+  }
+}
+
+// ---------- scene: garden ----------
+function drawGarden(ctx, changed, t) {
+  // sky
+  ctx.fillStyle = grad(ctx, 0, 0, 0, 360, [[0, '#7ec8ff'], [1, '#cfeeff']]);
+  ctx.fillRect(0, 0, FIELD.width, 360);
+  // ground/terrace
+  ctx.fillStyle = '#6b8e5a';
+  ctx.fillRect(0, 360, FIELD.width, 360);
+  ctx.fillStyle = '#8fae7a';
+  ctx.fillRect(0, 360, FIELD.width, 24);
+  // awning (diff 0 colour)
+  const awningColor = '#e05a4a';
+  ctx.fillStyle = awningColor;
+  ctx.fillRect(80, 120, 420, 70);
+  for (let i = 0; i < 7; i++) {
+    ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.12)';
+    ctx.fillRect(80 + i * 60, 120, 30, 70);
+  }
+  ctx.fillStyle = '#fff';
+  text(ctx, 'CAFE', 290, 155, 30, '#fff', 'center');
+  // building
+  ctx.fillStyle = '#f2e6d0';
+  ctx.fillRect(80, 190, 420, 200);
+  ctx.fillStyle = '#d9c9a8';
+  for (let i = 0; i < 4; i++) ctx.fillRect(100 + i * 95, 210, 70, 90);
+  // window
+  ctx.fillStyle = '#a8d8ff';
+  ctx.fillRect(520, 150, 140, 120);
+  rr(ctx, 520, 150, 140, 120, 6, null, '#5a4a3a');
+  // door
+  ctx.fillStyle = '#6b4a2a';
+  rr(ctx, 560, 290, 80, 100, 6, '#6b4a2a');
+  // string lights
+  for (let i = 0; i < 12; i++) {
+    const x = 120 + i * 40 + Math.sin(t * 0.5 + i) * 2;
+    const y = 95 + Math.sin(t * 0.7 + i * 0.6) * 3;
+    const lit = !(changed && i === 5); // diff: bulb 5 unlit on changed
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 1;
+    if (i > 0) { ctx.beginPath(); ctx.moveTo(120 + (i - 1) * 40, 95); ctx.lineTo(x, y); ctx.stroke(); }
+    circle(ctx, x, y, 5, lit ? '#ffd166' : '#555');
+    if (lit) { ctx.fillStyle = 'rgba(255,209,102,0.35)'; circle(ctx, x, y, 11, 'rgba(255,209,102,0.35)'); }
+  }
+  // tables (diff: changed has one fewer table)
+  const tables = changed ? 2 : 3;
+  for (let i = 0; i < tables; i++) drawTable(ctx, 760 + i * 150, 420, 110);
+  // chairs
+  for (let i = 0; i < tables; i++) {
+    drawChair(ctx, 775 + i * 150, 405, '#4a6fa5');
+    drawChair(ctx, 830 + i * 150, 405, '#4a6fa5');
+  }
+  // plants (diff: one pot moved)
+  drawPlant(ctx, 700, 400, 70, '#3fa34d');
+  drawPlant(ctx, changed ? 920 : 880, 395, 60, '#2d8a3c');
+  drawPlant(ctx, 1080, 410, 80, '#4bb05a');
+  // cat (diff colour)
+  const catColor = changed ? '#9aa0a6' : '#e08a3c';
+  ctx.fillStyle = catColor;
+  rr(ctx, 980, 470, 46, 28, 8, catColor);
+  circle(ctx, 1018, 460, 12, catColor);
+  // ears
+  ctx.fillStyle = catColor;
+  ctx.beginPath(); ctx.moveTo(1008, 452); ctx.lineTo(1014, 438); ctx.lineTo(1020, 452); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(1022, 452); ctx.lineTo(1028, 438); ctx.lineTo(1034, 452); ctx.fill();
+  // bird on roof (diff: present only original)
+  if (!changed) {
+    ctx.fillStyle = '#2b2b2b';
+    circle(ctx, 470, 100, 8, '#2b2b2b');
+    ctx.fillRect(462, 98, 16, 4);
+  }
+  // birds drifting (identical both)
+  for (let i = 0; i < 4; i++) {
+    const bx = 600 + i * 120 + Math.sin(t * 0.4 + i) * 40;
+    const by = 60 + Math.cos(t * 0.6 + i) * 20;
+    ctx.strokeStyle = '#2b2b2b';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(bx - 8, by);
+    ctx.quadraticCurveTo(bx, by - 6, bx + 8, by);
+    ctx.stroke();
+  }
+  // awning sign price tag (diff number/letter)
+  ctx.fillStyle = '#fff';
+  rr(ctx, 230, 175, 40, 26, 4, '#fff');
+  text(ctx, changed ? '8' : '5', 250, 188, 18, '#e05a4a', 'center');
+  // foreground props: cups
+  for (let i = 0; i < tables; i++) {
+    ctx.fillStyle = '#fff';
+    circle(ctx, 785 + i * 150, 418, 7, '#fff');
+    ctx.fillStyle = '#8b5a3c';
+    circle(ctx, 785 + i * 150, 418, 4, '#8b5a3c');
+  }
+}
+
+// ---------- scene: kitchen ----------
+function drawKitchen(ctx, changed, t) {
+  // wall
+  ctx.fillStyle = grad(ctx, 0, 0, 0, 300, [[0, '#f7e9d3'], [1, '#e8d4b0']]);
+  ctx.fillRect(0, 0, FIELD.width, 320);
+  // floor
+  ctx.fillStyle = '#c9a87a';
+  ctx.fillRect(0, 320, FIELD.width, 400);
+  for (let i = 0; i < 8; i++) {
+    ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+    ctx.beginPath(); ctx.moveTo(i * 160, 320); ctx.lineTo(i * 160, 720); ctx.stroke();
+  }
+  // shelves
+  ctx.fillStyle = '#8b6a4a';
+  ctx.fillRect(60, 120, 420, 14);
+  ctx.fillRect(60, 200, 420, 14);
+  // jars on shelf (diff colour one)
+  const jars = ['#e88a6a', '#6aa8e8', '#e8d86a', '#a86ae8'];
+  for (let i = 0; i < 4; i++) {
+    const c = (changed && i === 1) ? '#6ae8a8' : jars[i];
+    ctx.fillStyle = c;
+    rr(ctx, 80 + i * 95, 92, 34, 28, 6, c);
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.fillRect(84 + i * 95, 92, 6, 28);
+  }
+  // extra jar (diff count)
+  if (!changed) {
+    ctx.fillStyle = '#e86a8a';
+    rr(ctx, 470, 92, 34, 28, 6, '#e86a8a');
+  }
+  // hanging pans (diff: extra on changed)
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = '#444';
+    circle(ctx, 600 + i * 60, 100, 22, '#444');
+    ctx.strokeStyle = '#222';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(600 + i * 60, 78); ctx.lineTo(600 + i * 60, 60); ctx.stroke();
+  }
+  if (changed) {
+    ctx.fillStyle = '#777';
+    circle(ctx, 780, 100, 22, '#777');
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(780, 78); ctx.lineTo(780, 60); ctx.stroke();
+  }
+  // window
+  ctx.fillStyle = '#a8d8ff';
+  rr(ctx, 900, 90, 260, 180, 8, '#a8d8ff');
+  rr(ctx, 900, 90, 260, 180, 8, null, '#5a4a3a');
+  // curtain pattern (diff)
+  ctx.fillStyle = changed ? '#f08080' : '#80a0f0';
+  for (let i = 0; i < 6; i++) ctx.fillRect(905 + i * 42, 95, 36, 170);
+  // stove
+  ctx.fillStyle = '#d0d0d0';
+  rr(ctx, 100, 360, 300, 180, 8, '#d0d0d0');
+  ctx.fillStyle = '#333';
+  ctx.fillRect(120, 380, 260, 12);
+  // burners (diff lit/unlit on first burner only)
+  for (let i = 0; i < 4; i++) {
+    const lit = (i === 0) ? (changed ? true : false) : true;
+    circle(ctx, 150 + i * 60, 420, 18, lit ? '#ff7a3c' : '#555');
+    if (lit) { ctx.fillStyle = 'rgba(255,122,60,0.35)'; circle(ctx, 150 + i * 60, 420, 30, 'rgba(255,122,60,0.35)'); }
+  }
+  // fruit bowl (diff apple colour)
+  ctx.fillStyle = '#f0e0c0';
+  rr(ctx, 460, 380, 120, 60, 20, '#f0e0c0');
+  circle(ctx, 490, 370, 14, changed ? '#6ee7a8' : '#e05a4a');
+  circle(ctx, 525, 368, 14, '#f2c94c');
+  circle(ctx, 510, 355, 14, '#a86ae8');
+  // clock (diff number)
+  ctx.fillStyle = '#fff';
+  circle(ctx, 640, 230, 46, '#fff');
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(640, 230, 46, 0, Math.PI * 2); ctx.stroke();
+  text(ctx, changed ? '9' : '3', 640, 230, 26, '#333', 'center');
+  // steam (identical)
+  for (let i = 0; i < 6; i++) {
+    const sx = 180 + i * 20;
+    const sy = 340 - ( (t * 40 + i * 12) % 60 );
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    circle(ctx, sx, sy, 6 + (i % 3), 'rgba(255,255,255,0.35)');
+  }
+  // shelf items second row
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = ['#6ae8a8', '#e8d86a', '#e88a6a', '#6aa8e8', '#a86ae8'][i];
+    ctx.fillRect(80 + i * 70, 172, 40, 28);
+  }
+  // rug pattern (diff)
+  ctx.fillStyle = changed ? '#6a8ae8' : '#e86a8a';
+  rr(ctx, 300, 560, 400, 100, 12, changed ? '#6a8ae8' : '#e86a8a');
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  for (let i = 0; i < 5; i++) ctx.fillRect(320 + i * 75, 580, 50, 60);
+}
+
+// ---------- scene: beach ----------
+function drawBeach(ctx, changed, t) {
+  // sky
+  ctx.fillStyle = grad(ctx, 0, 0, 0, 300, [[0, '#5bb8ff'], [1, '#bfe3ff']]);
+  ctx.fillRect(0, 0, FIELD.width, 320);
+  // sun
+  circle(ctx, 1080, 90, 46, '#ffd166');
+  ctx.fillStyle = 'rgba(255,209,102,0.3)';
+  circle(ctx, 1080, 90, 70, 'rgba(255,209,102,0.3)');
+  // sea
+  ctx.fillStyle = grad(ctx, 0, 320, 0, 470, [[0, '#2a86c4'], [1, '#1a5e90']]);
+  ctx.fillRect(0, 320, FIELD.width, 150);
+  // waves
+  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath();
+    for (let x = 0; x < FIELD.width; x += 20) {
+      const y = 330 + i * 22 + Math.sin((x + t * 30) * 0.02 + i) * 4;
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  // sand
+  ctx.fillStyle = '#f2d39a';
+  ctx.fillRect(0, 470, FIELD.width, 250);
+  ctx.fillStyle = '#e6c486';
+  for (let i = 0; i < 20; i++) ctx.fillRect((i * 97) % FIELD.width, 480 + (i * 31) % 200, 3, 3);
+  // umbrellas (diff colour one)
+  const umbColors = ['#e05a4a', '#4a6fa5', '#6ee7a8'];
+  for (let i = 0; i < 3; i++) {
+    const c = (changed && i === 1) ? '#f2c94c' : umbColors[i];
+    const ux = 180 + i * 320;
+    // pole
+    ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(ux, 470); ctx.lineTo(ux, 360); ctx.stroke();
+    // canopy
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.moveTo(ux - 90, 360);
+    ctx.quadraticCurveTo(ux, 300, ux + 90, 360);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    for (let k = 0; k < 4; k++) ctx.fillRect(ux - 70 + k * 35, 335, 18, 25);
+  }
+  // boat
+  ctx.fillStyle = '#6b4a2a';
+  ctx.beginPath();
+  ctx.moveTo(700, 400); ctx.lineTo(820, 400); ctx.lineTo(800, 430); ctx.lineTo(720, 430); ctx.closePath(); ctx.fill();
+  // mast
+  ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(760, 400); ctx.lineTo(760, 320); ctx.stroke();
+  // sail (diff stripe)
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.moveTo(760, 325); ctx.lineTo(810, 360); ctx.lineTo(760, 395); ctx.closePath(); ctx.fill();
+  if (!changed) {
+    ctx.fillStyle = '#e05a4a';
+    ctx.fillRect(768, 345, 30, 8);
+  } else {
+    ctx.fillStyle = '#2f6fdb';
+    ctx.fillRect(768, 355, 30, 8);
+  }
+  // lighthouse
+  ctx.fillStyle = '#f2f2f2';
+  ctx.fillRect(980, 250, 60, 220);
+  ctx.fillStyle = '#e05a4a';
+  for (let i = 0; i < 4; i++) ctx.fillRect(980, 270 + i * 50, 60, 16);
+  // light room
+  const lit = !changed;
+  ctx.fillStyle = lit ? '#ffd166' : '#555';
+  rr(ctx, 970, 220, 80, 36, 6, lit ? '#ffd166' : '#555');
+  if (lit) { ctx.fillStyle = 'rgba(255,209,102,0.4)'; circle(ctx, 1010, 238, 50, 'rgba(255,209,102,0.4)'); }
+  // shells (diff count)
+  const shells = changed ? 6 : 7;
+  for (let i = 0; i < shells; i++) {
+    circle(ctx, 500 + (i * 47) % 300, 500 + (i * 23) % 120, 8 + (i % 3) * 3, i % 2 ? '#f0d9a0' : '#e8b89a');
+  }
+  // crab (diff colour)
+  const crabColor = changed ? '#4a6fa5' : '#e05a4a';
+  ctx.fillStyle = crabColor;
+  circle(ctx, 900, 520, 20, crabColor);
+  ctx.fillRect(880, 510, 10, 6);
+  ctx.fillRect(910, 510, 10, 6);
+  // kites (diff tail)
+  for (let i = 0; i < 2; i++) {
+    const kx = 300 + i * 500 + Math.sin(t * 0.8 + i) * 30;
+    const ky = 120 + Math.cos(t * 0.9 + i) * 20;
+    ctx.fillStyle = i ? '#6ee7a8' : '#f2c94c';
+    ctx.beginPath();
+    ctx.moveTo(kx, ky - 20); ctx.lineTo(kx + 16, ky); ctx.lineTo(kx, ky + 20); ctx.lineTo(kx - 16, ky); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(kx, ky + 20);
+    for (let j = 0; j < 5; j++) ctx.lineTo(kx + Math.sin(j) * 4, ky + 20 + j * 8);
+    ctx.stroke();
+    if (changed && i === 0) {
+      // extra tail knot
+      circle(ctx, kx + 2, ky + 50, 4, '#e05a4a');
+    }
+  }
+  // cloud (diff moved)
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  const cx = changed ? 420 : 360;
+  circle(ctx, cx, 70, 24, 'rgba(255,255,255,0.85)');
+  circle(ctx, cx + 26, 60, 30, 'rgba(255,255,255,0.85)');
+  circle(ctx, cx + 56, 70, 24, 'rgba(255,255,255,0.85)');
+  // birds
+  for (let i = 0; i < 5; i++) {
+    const bx = 100 + i * 200 + Math.sin(t * 0.3 + i) * 20;
+    const by = 40 + Math.cos(t * 0.5 + i) * 12;
+    ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(bx - 7, by); ctx.quadraticCurveTo(bx, by - 5, bx + 7, by); ctx.stroke();
+  }
+}
+
+// ---------- scene: market ----------
+function drawMarket(ctx, changed, t) {
+  // night sky but bright with lanterns
+  ctx.fillStyle = grad(ctx, 0, 0, 0, 260, [[0, '#1a2a4a'], [1, '#3a4a7a']]);
+  ctx.fillRect(0, 0, FIELD.width, 260);
+  // moon (diff phase)
+  const moonX = 1050;
+  circle(ctx, moonX, 80, 40, '#f2f2c0');
+  ctx.fillStyle = '#1a2a4a';
+  circle(ctx, moonX + 8, 72, 32, '#1a2a4a');
+  // ground/street
+  ctx.fillStyle = '#3a3040';
+  ctx.fillRect(0, 260, FIELD.width, 460);
+  ctx.fillStyle = '#4a4050';
+  ctx.fillRect(0, 260, FIELD.width, 14);
+  // stalls
+  const stallColors = ['#c94a4a', '#4a8ac9', '#c9a84a', '#6ac98a'];
+  for (let i = 0; i < 4; i++) {
+    const sx = 80 + i * 300;
+    const sc = stallColors[i];
+    // roof
+    ctx.fillStyle = sc;
+    ctx.beginPath();
+    ctx.moveTo(sx - 20, 260);
+    ctx.lineTo(sx + 120, 200);
+    ctx.lineTo(sx + 260, 260);
+    ctx.closePath(); ctx.fill();
+    // body
+    ctx.fillStyle = '#d9c9a8';
+    ctx.fillRect(sx, 260, 240, 200);
+    // counter
+    ctx.fillStyle = '#8b6a4a';
+    ctx.fillRect(sx, 400, 240, 20);
+    // goods (5 each; one extra in original at first stall)
+    const goods = 5;
+    for (let g = 0; g < goods; g++) {
+      ctx.fillStyle = ['#e05a4a', '#f2c94c', '#6ee7a8', '#7dd3fc'][g % 4];
+      ctx.fillRect(sx + 16 + g * 36, 360, 24, 30);
+    }
+    if (!changed && i === 0) {
+      ctx.fillStyle = '#a86ae8';
+      ctx.fillRect(sx + 16 + 5 * 36, 360, 24, 30);
+    }
+  }
+  // lanterns (diff colour one)
+  for (let i = 0; i < 6; i++) {
+    const lx = 140 + i * 200;
+    const lc = (changed && i === 2) ? '#7dd3fc' : '#ffd166';
+    drawLantern(ctx, lx, 190, lc, true, t);
+  }
+  // signs (diff letter)
+  ctx.fillStyle = '#fff';
+  for (let i = 0; i < 4; i++) {
+    rr(ctx, 90 + i * 300, 275, 120, 34, 6, '#fff');
+    const letter = (changed && i === 1) ? 'B' : 'A';
+    text(ctx, `Stall ${letter}${i + 1}`, 150 + i * 300, 292, 16, '#333', 'center');
+  }
+  // crowd silhouettes (diff count)
+  const crowd = changed ? 9 : 10;
+  for (let i = 0; i < crowd; i++) {
+    const cx = 60 + i * 120 + (i % 3) * 10;
+    const cy = 520 + (i % 4) * 20;
+    ctx.fillStyle = 'rgba(20,20,30,0.85)';
+    // head
+    circle(ctx, cx, cy - 30, 10, 'rgba(20,20,30,0.85)');
+    // body
+    ctx.fillRect(cx - 12, cy - 20, 24, 40);
+    ctx.fillRect(cx - 16, cy - 10, 6, 30);
+    ctx.fillRect(cx + 10, cy - 10, 6, 30);
+  }
+  // hanging flags (diff colour)
+  for (let i = 0; i < 10; i++) {
+    const fx = 100 + i * 110 + Math.sin(t * 0.6 + i) * 3;
+    ctx.fillStyle = (changed && i === 4) ? '#6ee7a8' : (i % 2 ? '#e05a4a' : '#f2c94c');
+    ctx.beginPath();
+    ctx.moveTo(fx, 150);
+    ctx.lineTo(fx + 14, 170);
+    ctx.lineTo(fx - 14, 170);
+    ctx.closePath(); ctx.fill();
+  }
+  // table with goods
+  ctx.fillStyle = '#8b6a4a';
+  ctx.fillRect(500, 470, 280, 14);
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = '#d9c9a8';
+    ctx.fillRect(510 + i * 52, 440, 40, 30);
+  }
+  // arrow sign (diff direction)
+  ctx.fillStyle = '#fff';
+  rr(ctx, 600, 120, 80, 40, 6, '#fff');
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  if (changed) {
+    ctx.moveTo(650, 140); ctx.lineTo(620, 140); ctx.lineTo(632, 128);
+  } else {
+    ctx.moveTo(620, 140); ctx.lineTo(650, 140); ctx.lineTo(638, 128);
+  }
+  ctx.stroke();
+}
+
+// ---------- scene: library ----------
+function drawLibrary(ctx, changed, t) {
+  // wall
+  ctx.fillStyle = grad(ctx, 0, 0, 0, 260, [[0, '#d8c8a8'], [1, '#b8a888']]);
+  ctx.fillRect(0, 0, FIELD.width, 300);
+  // floor
+  ctx.fillStyle = '#6b4a2a';
+  ctx.fillRect(0, 300, FIELD.width, 420);
+  ctx.fillStyle = '#7a5a3a';
+  for (let i = 0; i < 10; i++) ctx.fillRect(i * 128, 300, 2, 420);
+  // bookshelves (back)
+  ctx.fillStyle = '#5a3a2a';
+  ctx.fillRect(40, 60, 500, 240);
+  // shelves
+  for (let r = 0; r < 4; r++) {
+    ctx.fillStyle = '#7a5a3a';
+    ctx.fillRect(40, 60 + r * 60, 500, 8);
+    // books (diff colour one)
+    for (let c = 0; c < 9; c++) {
+      const col = (changed && r === 1 && c === 3) ? '#6ee7a8' : ['#e05a4a', '#f2c94c', '#4a6fa5', '#6ee7a8', '#a86ae8'][ (r + c) % 5];
+      ctx.fillStyle = col;
+      const bh = 40 + (c % 3) * 6;
+      ctx.fillRect(46 + c * 52, 68 + r * 60 - (bh - 40), 40, bh);
+    }
+  }
+  // ladder (diff position)
+  const ladderX = changed ? 560 : 520;
+  ctx.fillStyle = '#8b6a3c';
+  ctx.fillRect(ladderX, 120, 8, 260);
+  ctx.fillRect(ladderX + 40, 120, 8, 260);
+  for (let i = 0; i < 6; i++) ctx.fillRect(ladderX, 140 + i * 40, 48, 6);
+  // lamp (diff lit/unlit)
+  ctx.fillStyle = '#333';
+  ctx.fillRect(700, 120, 6, 120);
+  const lampLit = !changed;
+  ctx.fillStyle = lampLit ? '#ffd166' : '#555';
+  circle(ctx, 703, 110, 22, lampLit ? '#ffd166' : '#555');
+  if (lampLit) { ctx.fillStyle = 'rgba(255,209,102,0.35)'; circle(ctx, 703, 110, 44, 'rgba(255,209,102,0.35)'); }
+  // globe (diff colour)
+  const globeColor = changed ? '#6ee7a8' : '#4a8ac9';
+  circle(ctx, 860, 200, 50, globeColor);
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(860, 200, 50, 0, Math.PI * 2); ctx.stroke();
+  // stand
+  ctx.fillStyle = '#5a3a2a';
+  ctx.fillRect(856, 250, 8, 40);
+  ctx.fillRect(830, 290, 60, 8);
+  // armchair (diff cushion)
+  ctx.fillStyle = '#6b4a8a';
+  rr(ctx, 980, 420, 200, 120, 16, '#6b4a8a');
+  ctx.fillStyle = changed ? '#f2c94c' : '#e05a4a';
+  rr(ctx, 1000, 440, 160, 70, 12, changed ? '#f2c94c' : '#e05a4a');
+  // clock on wall (diff hands)
+  ctx.fillStyle = '#fff';
+  circle(ctx, 1100, 120, 40, '#fff');
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(1100, 120, 40, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(1100, 120);
+  if (changed) ctx.lineTo(1100, 95); else ctx.lineTo(1120, 120);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(1100, 120);
+  ctx.lineTo(1100, 145);
+  ctx.stroke();
+  // desk
+  ctx.fillStyle = '#8b6a4a';
+  ctx.fillRect(720, 470, 260, 16);
+  ctx.fillRect(730, 486, 8, 60);
+  ctx.fillRect(972, 486, 8, 60);
+  // books on desk
+  ctx.fillStyle = '#e05a4a';
+  ctx.fillRect(740, 450, 60, 20);
+  ctx.fillStyle = '#4a6fa5';
+  ctx.fillRect(810, 445, 50, 25);
+  // steam from tea? small
+  // floating dust (identical)
+  for (let i = 0; i < 8; i++) {
+    const dx = 200 + i * 130 + Math.sin(t * 0.5 + i) * 20;
+    const dy = 100 + Math.cos(t * 0.7 + i) * 60;
+    ctx.fillStyle = 'rgba(255,255,255,0.25)';
+    circle(ctx, dx, dy, 2, 'rgba(255,255,255,0.25)');
+  }
+}
+
+// ---------- scene: aquarium ----------
+function drawAquarium(ctx, changed, t) {
+  // wall
+  ctx.fillStyle = grad(ctx, 0, 0, 0, 180, [[0, '#0a2a4a'], [1, '#1a3a5a']]);
+  ctx.fillRect(0, 0, FIELD.width, 180);
+  // tanks background
+  ctx.fillStyle = '#0d4a6a';
+  ctx.fillRect(0, 180, FIELD.width, 540);
+  // big tank glass
+  ctx.fillStyle = 'rgba(120,200,230,0.25)';
+  rr(ctx, 60, 200, 520, 420, 16, 'rgba(120,200,230,0.25)');
+  ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 4;
+  rr(ctx, 60, 200, 520, 420, 16, null, '#7dd3fc');
+  // small tank
+  rr(ctx, 640, 260, 300, 260, 12, 'rgba(120,200,230,0.25)');
+  ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 3;
+  rr(ctx, 640, 260, 300, 260, 12, null, '#7dd3fc');
+  // coral (diff shape)
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = ['#ff7a9a', '#ff9a6a', '#c96aff', '#6affc9'][i];
+    const cx = 120 + i * 110;
+    const cy = 560;
+    if (changed && i === 1) {
+      // taller coral
+      ctx.fillRect(cx - 6, cy - 120, 12, 120);
+      circle(ctx, cx, cy - 120, 18, '#ff9a6a');
+    } else {
+      ctx.fillRect(cx - 6, cy - 70, 12, 70);
+      circle(ctx, cx, cy - 70, 14, ['#ff7a9a', '#ff9a6a', '#c96aff', '#6affc9'][i]);
+    }
+  }
+  // fish species (diff colour)
+  for (let i = 0; i < 6; i++) {
+    const fx = 120 + (i * 73 + t * 20 * (i % 2 ? 1 : -1)) % 400;
+    const fy = 260 + (i * 41) % 280;
+    const fc = ['#ff6b7a', '#7dd3fc', '#6ee7a8', '#f2c94c', '#a86ae8', '#ffffff'][i];
+    ctx.fillStyle = fc;
+    ctx.beginPath();
+    ctx.ellipse(fx, fy, 18, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // tail
+    ctx.beginPath();
+    ctx.moveTo(fx - 18, fy);
+    ctx.lineTo(fx - 28, fy - 8);
+    ctx.lineTo(fx - 28, fy + 8);
+    ctx.closePath(); ctx.fill();
+    // eye
+    circle(ctx, fx + 8, fy - 2, 2, '#000');
+  }
+  // second tank fish
+  for (let i = 0; i < 4; i++) {
+    const fx = 680 + (i * 50 + t * 15) % 220;
+    const fy = 320 + (i * 37) % 160;
+    ctx.fillStyle = ['#ff9a6a', '#7dd3fc', '#6ee7a8', '#f2c94c'][i];
+    ctx.beginPath();
+    ctx.ellipse(fx, fy, 14, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  // stationary fish (diff colour)
+  ctx.fillStyle = changed ? '#ffd166' : '#ff6b7a';
+  ctx.beginPath();
+  ctx.ellipse(300, 350, 20, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(280, 350); ctx.lineTo(268, 342); ctx.lineTo(268, 358); ctx.closePath(); ctx.fill();
+  circle(ctx, 312, 348, 2, '#000');
+  // shell (present only original)
+  if (!changed) {
+    circle(ctx, 400, 500, 12, '#e8b89a');
+    ctx.fillStyle = '#d0a080';
+    ctx.fillRect(394, 496, 12, 8);
+  }
+  // bubbles (diff count)
+  const bubbles = 12;
+  for (let i = 0; i < bubbles; i++) {
+    const bx = 100 + (i * 67) % 480;
+    const by = 580 - ((t * 60 + i * 40) % 380);
+    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(bx, by, 3 + (i % 3), 0, Math.PI * 2); ctx.stroke();
+  }
+  // diver silhouette (diff present only original)
+  if (!changed) {
+    ctx.fillStyle = 'rgba(20,30,50,0.8)';
+    // head
+    circle(ctx, 1000, 320, 18, 'rgba(20,30,50,0.8)');
+    // body
+    ctx.fillRect(988, 338, 24, 60);
+    ctx.fillRect(978, 350, 10, 40);
+    ctx.fillRect(1012, 350, 10, 40);
+    // tank
+    ctx.fillStyle = '#4a6fa5';
+    ctx.fillRect(982, 345, 8, 40);
+  }
+  // tank stand
+  ctx.fillStyle = '#333';
+  ctx.fillRect(40, 620, 560, 16);
+  ctx.fillRect(620, 520, 340, 16);
+  // sign (diff number)
+  ctx.fillStyle = '#fff';
+  rr(ctx, 1050, 560, 160, 60, 8, '#fff');
+  text(ctx, changed ? 'Tank 2' : 'Tank 7', 1130, 590, 20, '#0a2a4a', 'center');
+  // light (diff lit/unlit)
+  const lightLit = !changed;
+  ctx.fillStyle = lightLit ? '#ffd166' : '#555';
+  circle(ctx, 320, 160, 14, lightLit ? '#ffd166' : '#555');
+  if (lightLit) { ctx.fillStyle = 'rgba(255,209,102,0.4)'; circle(ctx, 320, 160, 40, 'rgba(255,209,102,0.4)'); }
+  // plants in tank
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = '#2d7a3e';
+    const px = 80 + i * 90;
+    ctx.fillRect(px, 560, 4, -40 - (i % 3) * 20);
+    circle(ctx, px, 520 - (i % 3) * 20, 10, '#3fa34d');
+  }
+}
+
+export const SCENE_DRAW = {
+  garden: drawGarden,
+  kitchen: drawKitchen,
+  beach: drawBeach,
+  market: drawMarket,
+  library: drawLibrary,
+  aquarium: drawAquarium,
+};
+
+export function drawScene(ctx, sceneId, changed, t) {
+  const fn = SCENE_DRAW[sceneId];
+  if (fn) fn(ctx, changed, t);
+}
