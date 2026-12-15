@@ -70,23 +70,24 @@ function drawLantern(ctx, x, y, color, lit, t) {
 
 // ---------- scene: garden ----------
 function drawGarden(ctx, changed, t) {
-  // full sky gradient with sun
-  ctx.fillStyle = grad(ctx, 0, -320, 0, 1040, [[0, '#ff8a65'], [0.35, '#ffc3a0'], [0.7, '#ffe0c3'], [1, '#f2d39a']]);
-  ctx.fillRect(0, -320, FIELD.width, FIELD.height + 640);
-  // sun with rays
-  const sunX = 960, sunY = 150;
-  ctx.fillStyle = 'rgba(255,180,100,0.4)';
-  circle(ctx, sunX, sunY, 110, 'rgba(255,180,100,0.4)');
-  ctx.fillStyle = '#ff9a6a';
-  circle(ctx, sunX, sunY, 52, '#ff9a6a');
-  ctx.strokeStyle = 'rgba(255,220,120,0.6)'; ctx.lineWidth = 3;
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    ctx.beginPath();
-    ctx.moveTo(sunX + Math.cos(a) * 52, sunY + Math.sin(a) * 52);
-    ctx.lineTo(sunX + Math.cos(a) * 86, sunY + Math.sin(a) * 86);
-    ctx.stroke();
+  // warm dusk sky (top ~20%)
+  ctx.fillStyle = grad(ctx, 0, -320, 0, 260, [[0, '#ff6a4a'], [0.6, '#ffc3a0'], [1, '#ffe0c3']]);
+  ctx.fillRect(0, -320, FIELD.width, 580);
+  ctx.fillStyle = grad(ctx, 0, 260, 0, 720, [[0, '#8fbe6f'], [0.4, '#7aa85a'], [1, '#5a8a3a']]);
+  ctx.fillRect(0, 260, FIELD.width, 460);
+  // tree canopy across top
+  ctx.fillStyle = '#3a7a3a';
+  for (let i = 0; i < 8; i++) {
+    const cx = 60 + i * 160; const cy = 90 + (i%3)*30;
+    circle(ctx, cx, cy, 70, '#3a7a3a'); circle(ctx, cx+60, cy-20, 55, '#2d7a3e'); circle(ctx, cx+120, cy, 65, '#3fa34d');
   }
+  // bunting
+  ctx.strokeStyle = '#333'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0,130); ctx.lineTo(FIELD.width,130); ctx.stroke();
+  for (let i=0;i<24;i++){const fx=i*54; ctx.fillStyle=['#e05a4a','#f2c94c','#6ee7a8','#7dd3fc'][i%4]; ctx.beginPath(); ctx.moveTo(fx,130); ctx.lineTo(fx+18,156); ctx.lineTo(fx+36,130); ctx.closePath(); ctx.fill();}
+  // sun
+  const sunX = 1080, sunY = 120;
+  ctx.fillStyle = 'rgba(255,180,100,0.4)'; circle(ctx, sunX, sunY, 90, 'rgba(255,180,100,0.4)');
+  ctx.fillStyle = '#ff9a6a'; circle(ctx, sunX, sunY, 44, '#ff9a6a');
   // clouds large
   for (let i = 0; i < 7; i++) {
     const cx = 80 + i * 180 + Math.sin(t * 0.08 + i) * 8;
@@ -148,16 +149,16 @@ function drawGarden(ctx, changed, t) {
       ctx.fillStyle = '#2d7a3e'; ctx.fillRect(fx - 1, fy - 4, 2, 4);
     }
   }
-  // cafe building large
+  // cafe building large (bigger)
   ctx.fillStyle = '#f2e6d0';
-  rr(ctx, 60, 120, 520, 260, 12, '#f2e6d0');
+  rr(ctx, 40, 90, 640, 300, 14, '#f2e6d0');
   // roof
   ctx.fillStyle = '#c94a4a';
-  ctx.beginPath(); ctx.moveTo(30, 120); ctx.lineTo(320, 40); ctx.lineTo(610, 120); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(10, 90); ctx.lineTo(360, 10); ctx.lineTo(710, 90); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#a03a3a';
-  for (let i = 0; i < 10; i++) ctx.fillRect(40 + i * 56, 100, 46, 20);
+  for (let i = 0; i < 12; i++) ctx.fillRect(20 + i * 58, 70, 50, 22);
   // awning
-  ctx.fillStyle = '#e05a4a'; ctx.fillRect(60, 110, 520, 70);
+  ctx.fillStyle = '#e05a4a'; ctx.fillRect(40, 100, 640, 80);
   for (let i = 0; i < 9; i++) {
     ctx.fillStyle = i % 2 ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.12)';
     ctx.fillRect(60 + i * 58, 110, 29, 70);
@@ -274,6 +275,19 @@ function drawGarden(ctx, changed, t) {
   for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(534 + i * 16, 290); ctx.lineTo(534 + i * 16, 390); ctx.stroke(); }
   ctx.fillStyle = '#3fa34d';
   for (let i = 0; i < 6; i++) circle(ctx, 540 + i * 26, 300 + (i % 3) * 18, 11, '#3fa34d');
+  // big people sitting at tables
+  const pcols = ['#e05a4a','#4a6fa5','#f2c94c','#6ee7a8','#a86ae8'];
+  for (let i = 0; i < 8; i++) {
+    const x = 760 + (i%4)*170; const y = 470 + (i>=4?120:0);
+    ctx.fillStyle = pcols[i%pcols.length]; rr(ctx, x-14, y-60, 28, 60, 6, pcols[i%pcols.length]);
+    ctx.fillStyle = '#f2d3a8'; circle(ctx, x, y-72, 12, '#f2d3a8');
+    ctx.fillStyle = i%2?'#3a2a1a':'#f2c94c'; circle(ctx, x, y-80, 10, i%2?'#3a2a1a':'#f2c94c');
+    ctx.fillStyle = '#2a2a3a'; ctx.fillRect(x-8, y, 7, 20); ctx.fillRect(x+1, y, 7, 20);
+  }
+  // flower beds dense
+  ctx.fillStyle = '#6b4028'; rr(ctx, 60, 740, 300, 60, 8, '#6b4028');
+  const fcols2 = ['#e05a4a','#f2c94c','#7dd3fc','#a86ae8','#6ee7a8'];
+  for (let i = 0; i < 16; i++) { const fx = 70 + i*18; const fh = 30 + (i%4)*12; ctx.fillStyle='#2d7a3e'; ctx.fillRect(fx, 740-fh, 4, fh); circle(ctx, fx+2, 740-fh-4, 7+(i%3)*2, fcols2[i%fcols2.length]); }
   // extra diffs
   if (!changed) { ctx.fillStyle = '#b8a88a'; circle(ctx, 150, 600, 12, '#b8a88a'); }
   const bushR = changed ? 26 : 18; ctx.fillStyle = '#2d7a3e'; circle(ctx, 400, 500, bushR, '#2d7a3e'); ctx.fillStyle = '#3fa34d'; circle(ctx, 395, 495, bushR - 6, '#3fa34d');
@@ -512,16 +526,18 @@ function drawBeach(ctx, changed, t) {
 
 // ---------- scene: market ----------
 function drawMarket(ctx, changed, t) {
-  ctx.fillStyle = grad(ctx, 0, -320, 0, 1040, [[0, '#1a2a5a'], [0.4, '#2a3a6a'], [0.7, '#3a4a7a'], [1, '#3a3040']]);
+  ctx.fillStyle = grad(ctx, 0, -320, 0, 1040, [[0, '#2a1a4a'], [0.35, '#6a2a5a'], [0.7, '#c94a6a'], [1, '#f2a06a']]);
   ctx.fillRect(0, -320, FIELD.width, FIELD.height + 640);
   // stars
   ctx.fillStyle = 'rgba(255,255,255,0.8)';
   for (let i = 0; i < 50; i++) circle(ctx, (i * 137) % FIELD.width, (i * 73) % 200, 1 + (i % 2), 'rgba(255,255,255,0.8)');
   // moon
   circle(ctx, 1050, 80, 44, '#f2f2c0'); ctx.fillStyle = '#1a2a4a'; circle(ctx, 1058, 72, 36, '#1a2a4a');
-  // ground
-  ctx.fillStyle = grad(ctx, 0, 260, 0, 720, [[0, '#3a3040'], [1, '#2a2030']]); ctx.fillRect(0, 260, FIELD.width, 460);
-  ctx.fillStyle = '#4a4050'; ctx.fillRect(0, 260, FIELD.width, 14);
+  // ground (warm amber-brown planks)
+  ctx.fillStyle = grad(ctx, 0, 260, 0, 720, [[0, '#8b6a3a'], [0.5, '#6b4a2a'], [1, '#3a2a1a']]); ctx.fillRect(0, 260, FIELD.width, 460);
+  ctx.fillStyle = '#a07a4a'; ctx.fillRect(0, 260, FIELD.width, 14);
+  ctx.fillStyle = 'rgba(0,0,0,0.12)';
+  for (let y = 280; y < 720; y += 18) for (let x = 0; x < FIELD.width; x += 60) ctx.fillRect(x + (y%36===0?0:30), y, 52, 4);
   // cobblestone texture
   ctx.fillStyle = 'rgba(0,0,0,0.18)';
   for (let y = 280; y < 1020; y += 22) for (let x = 0; x < FIELD.width; x += 28) ctx.fillRect(x + (y % 44 === 0 ? 0 : 14), y, 22, 3);
@@ -532,24 +548,28 @@ function drawMarket(ctx, changed, t) {
   const stallWidths = [260, 290, 250, 280];
   for (let i = 0; i < 4; i++) {
     const sx = 60 + i * 310; const sw = stallWidths[i]; const sc = stallColors[i];
-    // awning
-    ctx.fillStyle = sc; ctx.beginPath(); ctx.moveTo(sx - 30, 260); ctx.lineTo(sx + sw / 2, 180 + (i % 2) * 12); ctx.lineTo(sx + sw + 30, 260); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.2)'; for (let k = 0; k < 6; k++) ctx.fillRect(sx + k * (sw / 6), 225, sw / 12, 35);
-    // body
-    ctx.fillStyle = '#d9c9a8'; ctx.fillRect(sx, 260, sw, 220);
-    ctx.fillStyle = '#c9b998'; ctx.fillRect(sx + 10, 270, sw - 20, 130);
+    // awning (bigger, sagging)
+    ctx.fillStyle = sc; ctx.beginPath(); ctx.moveTo(sx - 40, 110); ctx.quadraticCurveTo(sx + sw/2, 60 + (i%2)*10, sx + sw + 40, 110); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; for (let k = 0; k < 7; k++) ctx.fillRect(sx + k * (sw / 7), 80, sw / 14, 30);
+    // hanging sign
+    ctx.fillStyle = '#fff'; rr(ctx, sx + sw / 2 - 50, 120, 100, 34, 6, '#fff');
+    const labels = ['NOODLES', 'TEA', 'TOYS', 'FRUIT'];
+    text(ctx, labels[i], sx + sw / 2, 137, 14, '#333', 'center', '800');
+    // body (taller)
+    ctx.fillStyle = '#d9c9a8'; ctx.fillRect(sx, 110, sw, 320);
+    ctx.fillStyle = '#c9b998'; ctx.fillRect(sx + 10, 120, sw - 20, 230);
     // counter
-    ctx.fillStyle = '#8b6a4a'; ctx.fillRect(sx, 410, sw, 24); ctx.fillStyle = '#6b4a2a'; ctx.fillRect(sx, 434, sw, 7);
+    ctx.fillStyle = '#8b6a4a'; ctx.fillRect(sx, 430, sw, 28); ctx.fillStyle = '#6b4a2a'; ctx.fillRect(sx, 458, sw, 8);
     // shelves
-    ctx.fillStyle = '#8b6a4a'; ctx.fillRect(sx + 10, 300, sw - 20, 7); ctx.fillRect(sx + 10, 345, sw - 20, 7);
+    ctx.fillStyle = '#8b6a4a'; ctx.fillRect(sx + 10, 180, sw - 20, 7); ctx.fillRect(sx + 10, 260, sw - 20, 7); ctx.fillRect(sx + 10, 340, sw - 20, 7);
     // stall interior backdrop
-    ctx.fillStyle = '#b8a88a'; ctx.fillRect(sx + 10, 275, sw - 20, 115);
+    ctx.fillStyle = '#b8a88a'; ctx.fillRect(sx + 10, 125, sw - 20, 220);
     ctx.fillStyle = 'rgba(0,0,0,0.08)'; for (let k = 0; k < 4; k++) ctx.fillRect(sx + 12 + k * 52, 280, 44, 6);
     // goods: layered piles filling stall interior
     const gcols = ['#e05a4a', '#f2c94c', '#6ee7a8', '#7dd3fc', '#a86ae8', '#ff9a6a', '#ff9a6a'];
     // back row bowls
     for (let g = 0; g < 5; g++) {
-      const bx = sx + 16 + g * ((sw - 32) / 4); const by = 285;
+      const bx = sx + 16 + g * ((sw - 32) / 4); const by = 135;
       ctx.fillStyle = '#f0e0c0'; rr(ctx, bx, by, 40, 18, 9, '#f0e0c0');
       ctx.fillStyle = gcols[(i + g) % gcols.length];
       for (let k = 0; k < 4; k++) circle(ctx, bx + 6 + k * 8, by + 4, 5, gcols[(i + g + k) % gcols.length]);
@@ -557,7 +577,7 @@ function drawMarket(ctx, changed, t) {
     }
     // middle row produce
     for (let g = 0; g < 6; g++) {
-      const bx = sx + 12 + g * 40; const by = 318 + (g % 2) * 8;
+      const bx = sx + 12 + g * 40; const by = 200 + (g % 2) * 8;
       ctx.fillStyle = gcols[(i + g + 2) % gcols.length];
       circle(ctx, bx + 14, by + 12, 13, gcols[(i + g + 2) % gcols.length]);
       ctx.fillStyle = 'rgba(255,255,255,0.35)'; circle(ctx, bx + 9, by + 7, 4, 'rgba(255,255,255,0.35)');
@@ -565,7 +585,7 @@ function drawMarket(ctx, changed, t) {
     }
     // front row boxes/toys
     for (let g = 0; g < 5; g++) {
-      const bx = sx + 18 + g * 46; const by = 360 + (g % 2) * 6;
+      const bx = sx + 18 + g * 46; const by = 290 + (g % 2) * 6;
       ctx.fillStyle = gcols[(i + g + 4) % gcols.length];
       rr(ctx, bx, by, 34, 40, 6, gcols[(i + g + 4) % gcols.length]);
       ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(bx + 2, by + 2, 8, 36);
@@ -575,10 +595,6 @@ function drawMarket(ctx, changed, t) {
       ctx.fillStyle = '#a86ae8'; rr(ctx, sx + sw - 46, 360, 34, 40, 6, '#a86ae8');
       ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(sx + sw - 44, 362, 8, 36);
     }
-    // hanging sign
-    ctx.fillStyle = '#fff'; rr(ctx, sx + sw / 2 - 44, 205, 88, 30, 6, '#fff');
-    const labels = ['NOODLES', 'TEA', 'TOYS', 'FRUIT'];
-    text(ctx, labels[i], sx + sw / 2, 214, 12, '#333', 'center', '800');
   }
   // lanterns (diff colour)
   for (let i = 0; i < 6; i++) {
@@ -619,14 +635,42 @@ function drawMarket(ctx, changed, t) {
     ctx.fillStyle = (changed && i === 4) ? '#6ee7a8' : (i % 2 ? '#e05a4a' : '#f2c94c');
     ctx.beginPath(); ctx.moveTo(fx, 150); ctx.lineTo(fx + 16, 172); ctx.lineTo(fx - 16, 172); ctx.closePath(); ctx.fill();
   }
-  // market tables with goods
-  ctx.fillStyle = '#8b6a4a'; ctx.fillRect(500, 475, 300, 16);
-  for (let i = 0; i < 6; i++) { ctx.fillStyle = '#d9c9a8'; ctx.fillRect(510 + i * 48, 445, 42, 30); }
-  // table with goods
-  ctx.fillStyle = '#8b6a4a'; ctx.fillRect(500, 475, 300, 16);
-  for (let i = 0; i < 6; i++) { ctx.fillStyle = '#d9c9a8'; ctx.fillRect(510 + i * 48, 445, 42, 30); }
-  // fill mid-ground with barrels
-  for (let i = 0; i < 5; i++) { const cx = 120 + i * 230; ctx.fillStyle = '#6b4a2a'; circle(ctx, cx, 560, 18, '#6b4a2a'); ctx.fillStyle = '#8b6a4a'; circle(ctx, cx, 554, 12, '#8b6a4a'); }
+  // foreground market tables with goods
+  ctx.fillStyle = '#8b6a4a'; ctx.fillRect(480, 520, 340, 20);
+  for (let i = 0; i < 7; i++) { ctx.fillStyle = '#d9c9a8'; ctx.fillRect(490 + i * 48, 490, 42, 30); }
+  // food carts
+  for (let i = 0; i < 2; i++) {
+    const cx = 160 + i * 900;
+    ctx.fillStyle = '#8b6a4a'; rr(ctx, cx, 500, 120, 90, 8, '#8b6a4a');
+    ctx.fillStyle = '#6b4a2a'; ctx.fillRect(cx, 492, 120, 8);
+    ctx.fillStyle = '#d9c9a8'; rr(ctx, cx + 10, 510, 100, 40, 6, '#d9c9a8');
+    // steam
+    for (let j = 0; j < 4; j++) { ctx.fillStyle = 'rgba(255,255,255,0.35)'; circle(ctx, cx + 20 + j*22, 495 - ((t*30+j*10)%40), 8, 'rgba(255,255,255,0.35)'); }
+  }
+  // big visitors in foreground
+  const vcols = ['#e05a4a','#4a6fa5','#f2c94c','#6ee7a8','#a86ae8','#ff9a6a','#fff','#3a2a1a'];
+  for (let i = 0; i < 14; i++) {
+    const x = 40 + i * 92 + (i%3)*12;
+    const y = 560 + (i%4)*8;
+    const h = 90 + (i%3)*12;
+    const c = vcols[i % vcols.length];
+    // body
+    ctx.fillStyle = c; rr(ctx, x - 16, y - h + 20, 32, h - 20, 6, c);
+    // head
+    ctx.fillStyle = '#f2d3a8'; circle(ctx, x, y - h, 13, '#f2d3a8');
+    // hair/hat
+    ctx.fillStyle = i%2 ? '#3a2a1a' : '#f2c94c';
+    if (i%3===0) { rr(ctx, x-14, y-h-10, 28, 12, 4, i%2?'#3a2a1a':'#f2c94c'); }
+    else { circle(ctx, x, y-h-6, 11, i%2?'#3a2a1a':'#f2c94c'); }
+    // legs
+    ctx.fillStyle = '#2a2a3a'; ctx.fillRect(x-10, y-2, 8, 24); ctx.fillRect(x+2, y-2, 8, 24);
+    // bag
+    if (i%4===0) { ctx.fillStyle = '#6b4a2a'; rr(ctx, x+14, y-h+30, 16, 22, 3, '#6b4a2a'); }
+  }
+  // crates/barrels foreground
+  for (let i = 0; i < 6; i++) { const cx = 80 + i * 200; ctx.fillStyle = '#6b4a2a'; circle(ctx, cx, 640, 22, '#6b4a2a'); ctx.fillStyle = '#8b6a4a'; circle(ctx, cx, 634, 15, '#8b6a4a'); }
+  // light pools
+  for (let i = 0; i < 6; i++) { const x = 120 + i*200; const gg = ctx.createRadialGradient(x, 520, 0, x, 520, 110); gg.addColorStop(0,'rgba(255,209,102,0.22)'); gg.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=gg; ctx.fillRect(x-110,410,220,220); }
   // extra diffs
   if (!changed) { ctx.fillStyle = '#fff'; rr(ctx, 300, 140, 40, 30, 4, '#fff'); text(ctx, 'SALE', 320, 155, 11, '#333', 'center', '800'); }
   if (changed) { ctx.fillStyle = '#6b4a2a'; circle(ctx, 500, 520, 20, '#6b4a2a'); ctx.fillStyle = '#8b6a4a'; circle(ctx, 500, 514, 14, '#8b6a4a'); }
@@ -1009,21 +1053,20 @@ function decorateScene(ctx, sceneId, t) {
     ctx.fillStyle = i%2 ? '#ffd166' : '#ff9a6a'; circle(ctx, x, y+8, 6, i%2 ? '#ffd166' : '#ff9a6a');
     ctx.fillStyle = i%2 ? 'rgba(255,209,102,0.3)' : 'rgba(255,154,106,0.3)'; circle(ctx, x, y+8, 13, i%2 ? 'rgba(255,209,102,0.3)' : 'rgba(255,154,106,0.3)');
   }
-  // bottom crowd silhouettes
-  const clothes = ['#e05a4a','#4a6fa5','#f2c94c','#6ee7a8','#a86ae8','#ff9a6a','#fff','#333'];
-  for (let i = 0; i < 22; i++) {
-    const x = 20 + i * 58 + (i%3)*7;
-    const y = 690 + (i%4)*6;
-    const c = clothes[i % clothes.length];
-    ctx.fillStyle = c;
-    circle(ctx, x, y-26, 9, c);
-    ctx.fillStyle = c;
-    rr(ctx, x-8, y-18, 16, 26, 4, c);
-    // legs
-    ctx.fillStyle = '#2a2a3a'; ctx.fillRect(x-6, y+8, 5, 14); ctx.fillRect(x+1, y+8, 5, 14);
-    // hat/bag
-    if (i % 3 === 0) { ctx.fillStyle = '#333'; circle(ctx, x, y-30, 7, '#333'); }
-    if (i % 4 === 0) { ctx.fillStyle = '#6b4a2a'; rr(ctx, x+8, y-14, 12, 16, 3, '#6b4a2a'); }
+  // big people row at bottom (varied, overlapping)
+  const bpcols = ['#e05a4a','#4a6fa5','#f2c94c','#6ee7a8','#a86ae8','#ff9a6a','#fff','#3a2a1a'];
+  for (let i = 0; i < 12; i++) {
+    const x = 30 + i * 108 + (i%3)*14;
+    const y = 690 + (i%4)*5;
+    const h = 80 + (i%3)*10;
+    const c = bpcols[i % bpcols.length];
+    ctx.fillStyle = c; rr(ctx, x-18, y-h+18, 36, h-18, 6, c);
+    ctx.fillStyle = '#f2d3a8'; circle(ctx, x, y-h, 14, '#f2d3a8');
+    ctx.fillStyle = i%2?'#3a2a1a':'#f2c94c';
+    if (i%3===0) rr(ctx, x-16, y-h-10, 32, 12, 4, i%2?'#3a2a1a':'#f2c94c');
+    else circle(ctx, x, y-h-7, 12, i%2?'#3a2a1a':'#f2c94c');
+    ctx.fillStyle = '#2a2a3a'; ctx.fillRect(x-12, y, 9, 22); ctx.fillRect(x+3, y, 9, 22);
+    if (i%4===0) { ctx.fillStyle = '#6b4a2a'; rr(ctx, x+16, y-h+28, 18, 24, 3, '#6b4a2a'); }
   }
   // ground light pools
   ctx.fillStyle = 'rgba(255,209,102,0.10)';
