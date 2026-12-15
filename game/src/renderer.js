@@ -1,6 +1,6 @@
 import { FIELD, PANELS, PALETTE, FONT, HUD_H } from './config.js';
 import { LEVELS } from './levels.js';
-import { SCENE_DRAW } from './scenes.js';
+import { SCENE_DRAW, drawScene } from './scenes.js';
 
 export function createRenderer(canvas) {
   const ctx = canvas.getContext('2d');
@@ -67,8 +67,7 @@ export function createRenderer(canvas) {
     ctx.translate(tr.ox, tr.oy);
     ctx.scale(tr.scaleX, tr.scaleY);
     // No inner field clip: backgrounds extend vertically to fill the panel.
-    const fn = SCENE_DRAW[level.id];
-    if (fn) fn(ctx, changed, t);
+    drawScene(ctx, level.id, changed, t);
 
     // rings for found
     for (const idx of state.found) {
@@ -197,8 +196,7 @@ export function createRenderer(canvas) {
       ctx.beginPath();
       ctx.rect(-FIELD.width, -FIELD.height, FIELD.width * 3, FIELD.height * 3);
       ctx.clip();
-      const fn = SCENE_DRAW[level.id];
-      if (fn) fn(ctx, changed, t);
+      drawScene(ctx, level.id, changed, t);
       // rings small? skip for lens to keep simple
       ctx.restore();
       ctx.strokeStyle = 'rgba(255,255,255,0.9)';
@@ -302,8 +300,7 @@ export function createRenderer(canvas) {
         ctx.translate(x + 10, y + 10);
         const s = 280 / FIELD.width;
         ctx.scale(s, s);
-        const fn = SCENE_DRAW[LEVELS[i].id];
-        if (fn) fn(ctx, false, 1.0);
+        drawScene(ctx, LEVELS[i].id, false, 1.0);
         ctx.restore();
       } else {
         ctx.fillStyle = 'rgba(0,0,0,0.5)';

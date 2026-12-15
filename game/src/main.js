@@ -30,7 +30,7 @@ function updateLevelComplete() {
   }
   if (state.levelComplete && state.screen === 'play') {
     // wait a beat
-    if (state.t - state.lastFind >= 1.2) {
+    if (state.time - state.lastFind >= 1.2) {
       completeLevel();
       audio.win();
     }

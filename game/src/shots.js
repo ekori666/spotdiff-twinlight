@@ -45,8 +45,8 @@ export function stageShot(name, stateObj) {
     S.screen = 'play';
     const lvl = LEVELS[3];
     S.ringEffects = S.found.map(i => ({ x: lvl.diffs[i].x, y: lvl.diffs[i].y, start: S.t - 1, combo: 1 }));
-    S.wrongX = { x: 900, y: 420, panel: 1, born: S.t - 0.3 };
-    S.floats = [{ x: 900, y: 405, text: '-5s', start: S.t - 0.3, color: '#ff6b7a', panel: 1 }];
+    S.wrongX = { x: 900, y: 380, panel: 1, born: S.t - 0.3 };
+    S.floats = [{ x: 900, y: 365, text: '-5s', start: S.t - 0.3, color: '#ff6b7a', panel: 1 }];
   } else if (name === 'map') {
     S.screen = 'map';
     S.unlocked = 6;
