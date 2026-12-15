@@ -41,9 +41,9 @@ export const LEVELS = [
     id: 'market', name: 'Night Market', par: 125,
     diffs: [
       { x: 600, y: 198, r: 32 },  // lantern colour
-      { x: 455, y: 285, r: 24 },  // sign letter
-      { x: 280, y: 379, r: 42 },  // goods count
-      { x: 1175, y: 542, r: 48 },  // crowd count
+      { x: 505, y: 294, r: 14 },  // status dot
+      { x: 291, y: 380, r: 24 },  // goods count
+      { x: 285, y: 830, r: 24 },  // extra crate
       { x: 480, y: 161, r: 22 },  // flag colour
       { x: 642, y: 143, r: 30 },  // arrow direction
     ],
