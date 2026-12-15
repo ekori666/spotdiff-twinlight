@@ -592,6 +592,9 @@ function drawMarket(ctx, changed, t) {
     ctx.fillStyle = '#6b4a2a'; rr(ctx, sx + sw/2 - 14, 360, 28, 70, 6, '#6b4a2a');
     ctx.fillStyle = '#f2d3a8'; circle(ctx, sx + sw/2, 350, 12, '#f2d3a8');
     ctx.fillStyle = '#3a2a1a'; circle(ctx, sx + sw/2, 342, 10, '#3a2a1a');
+    // apron
+    ctx.fillStyle = '#f2e6d0'; rr(ctx, sx + sw/2 - 12, 372, 24, 40, 4, '#f2e6d0');
+    ctx.fillStyle = '#c94a4a'; ctx.fillRect(sx + sw/2 - 12, 372, 24, 6);
     // hanging lanterns inside
     for (let h = 0; h < 3; h++) {
       const hx = sx + 30 + h * (sw / 3);
@@ -1038,30 +1041,47 @@ function drawBottomBand(ctx, sceneId, changed, t) {
     // starfish
     ctx.fillStyle = '#e05a4a'; circle(ctx, 1080, 790, 18, '#e05a4a');
     for (let i = 0; i < 5; i++) { const a = i * 1.256; ctx.fillRect(1080 + Math.cos(a) * 12, 790 + Math.sin(a) * 12, 6, 6); }
-  } else if (sceneId === 'market') {
-    // foreground people browsing (varied silhouettes)
-    const people = [[120, 760, '#2a2a3a', true], [260, 780, '#3a2a3a', false], [420, 770, '#2a3a2a', true], [700, 765, '#3a3a2a', false], [900, 775, '#2a2a3a', true], [1100, 760, '#3a2a3a', false]];
-    for (const [cx, cy, tint, hat] of people) {
-      ctx.fillStyle = tint;
-      circle(ctx, cx, cy - 40, 14, tint);
-      if (hat) { ctx.fillStyle = '#555'; ctx.fillRect(cx - 16, cy - 52, 32, 10); ctx.fillStyle = tint; }
-      ctx.beginPath(); ctx.moveTo(cx - 20, cy - 24); ctx.lineTo(cx + 20, cy - 24); ctx.lineTo(cx + 14, cy + 30); ctx.lineTo(cx - 14, cy + 30); ctx.closePath(); ctx.fill();
-      ctx.fillRect(cx - 24, cy - 10, 9, 34); ctx.fillRect(cx + 15, cy - 10, 9, 34);
-      // bag
-      ctx.fillStyle = '#8b6a4a'; rr(ctx, cx + 18, cy - 6, 16, 22, 4, '#8b6a4a');
+} else if (sceneId === 'market') {
+    // warm ground fill (no navy band)
+    ctx.fillStyle = '#6b4a2a'; ctx.fillRect(0, 720, FIELD.width, 320);
+    ctx.fillStyle = '#8b6a3a'; ctx.fillRect(0, 720, FIELD.width, 40);
+    ctx.fillStyle = 'rgba(0,0,0,0.10)';
+    for (let y = 740; y < 1040; y += 18) for (let x = 0; x < FIELD.width; x += 60) ctx.fillRect(x + (y%36===0?0:30), y, 52, 4);
+    // light pools
+    for (let i = 0; i < 8; i++) { const x = 80 + i * 150; const gg = ctx.createRadialGradient(x, 760, 0, x, 760, 130); gg.addColorStop(0, 'rgba(255,209,102,0.28)'); gg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gg; ctx.fillRect(x - 130, 630, 260, 260); }
+    // big foreground visitors (varied, overlapping, cropped at bottom)
+    const vcols2 = ['#e05a4a','#4a6fa5','#f2c94c','#6ee7a8','#a86ae8','#ff9a6a','#fff'];
+    const rng3 = (n) => (Math.sin(n*9.7)*12345.6 % 1 + 1) % 1;
+    for (let i = 0; i < 16; i++) {
+      const x = 30 + i * 82 + rng3(i)*30 - 15;
+      const y = 780 + rng3(i+3)*60;
+      const h = 90 + rng3(i+7)*20;
+      const c = vcols2[i % vcols2.length];
+      ctx.fillStyle = c; rr(ctx, x - 18, y - h + 20, 36, h - 20, 6, c);
+      ctx.fillStyle = '#f2d3a8'; circle(ctx, x, y - h, 14, '#f2d3a8');
+      ctx.fillStyle = i%2 ? '#3a2a1a' : '#f2c94c';
+      if (i%3===0) rr(ctx, x-16, y-h-12, 32, 12, 4, i%2?'#3a2a1a':'#f2c94c');
+      else circle(ctx, x, y-h-7, 12, i%2?'#3a2a1a':'#f2c94c');
+      ctx.fillStyle = '#2a2a3a'; ctx.fillRect(x-12, y-2, 9, 26); ctx.fillRect(x+3, y-2, 9, 26);
+      if (i%4===0) { ctx.fillStyle = '#6b4a2a'; rr(ctx, x+16, y-h+30, 18, 24, 3, '#6b4a2a'); }
+      if (i%5===0) { ctx.strokeStyle = '#4a6fa5'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y-h); ctx.lineTo(x, y-h-45); ctx.stroke(); ctx.fillStyle = 'rgba(74,111,165,0.35)'; ctx.beginPath(); ctx.arc(x, y-h-45, 32, Math.PI, 0); ctx.fill(); }
     }
-    // crates/barrels varied
-    ctx.fillStyle = '#8b6a4a'; rr(ctx, 60, 820, 50, 40, 4, '#8b6a4a'); ctx.fillStyle = '#6b4a2a'; ctx.fillRect(60, 820, 50, 8);
-    ctx.fillStyle = '#6b4a2a'; ctx.beginPath(); ctx.ellipse(180, 835, 22, 26, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#8b6a4a'; ctx.fillRect(158, 805, 44, 8);
-    // food cart detailed
-    ctx.fillStyle = '#c94a4a'; rr(ctx, 1080, 780, 180, 120, 10, '#c94a4a');
-    ctx.fillStyle = '#a03a3a'; ctx.fillRect(1080, 780, 180, 18);
-    ctx.fillStyle = '#fff'; text(ctx, 'NOODLES', 1170, 830, 18, '#fff', 'center', '800');
-    ctx.fillStyle = '#ffd166'; circle(ctx, 1170, 795, 12, '#ffd166');
-    ctx.fillStyle = '#6b4a2a'; rr(ctx, 1095, 880, 20, 20, 4, '#6b4a2a'); rr(ctx, 1245, 880, 20, 20, 4, '#6b4a2a');
-    ctx.fillStyle = 'rgba(255,255,255,0.5)'; for (let i = 0; i < 4; i++) circle(ctx, 1100 + i * 30, 810, 4, 'rgba(255,255,255,0.5)');
+    // 2 food carts with steam
+    for (let i = 0; i < 2; i++) {
+      const cx = 260 + i * 700;
+      ctx.fillStyle = '#c94a4a'; rr(ctx, cx, 800, 180, 120, 10, '#c94a4a');
+      ctx.fillStyle = '#a03a3a'; ctx.fillRect(cx, 800, 180, 18);
+      ctx.fillStyle = '#fff'; text(ctx, 'NOODLES', cx + 90, 850, 18, '#fff', 'center', '800');
+      ctx.fillStyle = '#ffd166'; circle(ctx, cx + 90, 815, 12, '#ffd166');
+      ctx.fillStyle = '#6b4a2a'; rr(ctx, cx + 15, 900, 20, 20, 4, '#6b4a2a'); rr(ctx, cx + 145, 900, 20, 20, 4, '#6b4a2a');
+      ctx.fillStyle = 'rgba(255,255,255,0.5)'; for (let j = 0; j < 4; j++) circle(ctx, cx + 20 + j * 35, 825, 4, 'rgba(255,255,255,0.5)');
+      for (let j = 0; j < 5; j++) { ctx.fillStyle = 'rgba(255,255,255,0.4)'; circle(ctx, cx + 30 + j * 28, 795 - (j*7 % 25), 6, 'rgba(255,255,255,0.4)'); }
+    }
+    // crates/barrels/baskets
+    for (let i = 0; i < 8; i++) { const cx = 60 + i * 150; ctx.fillStyle = '#6b4a2a'; circle(ctx, cx, 900, 20, '#6b4a2a'); ctx.fillStyle = '#8b6a4a'; circle(ctx, cx, 894, 13, '#8b6a4a'); }
+    ctx.fillStyle = '#8b6a4a'; for (let i = 0; i < 4; i++) rr(ctx, 120 + i * 260, 860, 60, 45, 5, '#8b6a4a');
     if (!changed) { ctx.fillStyle = '#8b6a4a'; rr(ctx, 260, 810, 50, 40, 4, '#8b6a4a'); ctx.fillStyle = '#6b4a2a'; ctx.fillRect(260, 810, 50, 8); }
+
   } else if (sceneId === 'library') {
     // foreground rug
     const rugW2 = changed ? 300 : 280;
