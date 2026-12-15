@@ -376,6 +376,77 @@ function drawGarden(ctx, changed, t) {
   for (let i = 0; i < 3; i++) {
     drawPlant(ctx, 600 + i * 120, 470, 60, '#3fa34d');
   }
+  // midground: cafe window contents + curtains
+  for (let i = 0; i < 4; i++) {
+    const wx = 100 + i * 95;
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(wx + 6, 216, 58, 84);
+    ctx.fillStyle = 'rgba(200,80,80,0.5)';
+    ctx.fillRect(wx + 6, 216, 14, 84);
+    ctx.fillRect(wx + 50, 216, 14, 84);
+    ctx.fillStyle = '#6b4a2a';
+    ctx.fillRect(wx + 20, 280, 40, 6);
+    ctx.fillStyle = '#3fa34d';
+    circle(ctx, wx + 30, 278, 8, '#3fa34d');
+    circle(ctx, wx + 50, 276, 7, '#2d7a3e');
+  }
+  // fence flowers
+  for (let i = 0; i < 40; i++) {
+    if (i % 3 === 0) {
+      const fx = 10 + i * 32 + 3;
+      const fy = 296;
+      ctx.fillStyle = ['#e05a4a', '#f2c94c', '#7dd3fc', '#a86ae8'][i % 4];
+      circle(ctx, fx, fy - 6, 4, ['#e05a4a', '#f2c94c', '#7dd3fc', '#a86ae8'][i % 4]);
+      ctx.fillStyle = '#2d7a3e';
+      ctx.fillRect(fx - 1, fy - 4, 2, 4);
+    }
+  }
+  // bottom grass density: bushes + grass tufts
+  for (let i = 0; i < 16; i++) {
+    const bx = 20 + i * 80;
+    const by = 620 + (i % 3) * 20;
+    ctx.fillStyle = '#2d7a3e';
+    circle(ctx, bx, by, 16 + (i % 3) * 4, '#2d7a3e');
+    ctx.fillStyle = '#3fa34d';
+    circle(ctx, bx + 10, by - 6, 10, '#3fa34d');
+  }
+  for (let i = 0; i < 60; i++) {
+    const gx = (i * 47) % FIELD.width;
+    const gy = 380 + (i * 31) % 320;
+    ctx.fillStyle = '#6b8e5a';
+    ctx.fillRect(gx, gy, 2, 8);
+    ctx.fillStyle = '#8fae7a';
+    ctx.fillRect(gx + 2, gy + 2, 2, 6);
+  }
+  // flower beds bottom
+  for (let i = 0; i < 8; i++) {
+    const fx = 60 + i * 150;
+    const fy = 600 + (i % 2) * 30;
+    ctx.fillStyle = '#6b4028';
+    rr(ctx, fx, fy, 90, 18, 4, '#6b4028');
+    const fcols = ['#e05a4a', '#f2c94c', '#7dd3fc', '#a86ae8', '#6ee7a8'];
+    for (let j = 0; j < 6; j++) {
+      ctx.fillStyle = fcols[(i + j) % fcols.length];
+      circle(ctx, fx + 8 + j * 14, fy + 5, 5, fcols[(i + j) % fcols.length]);
+    }
+  }
+  // picnic blanket
+  ctx.fillStyle = '#e05a4a';
+  rr(ctx, 900, 620, 180, 90, 8, '#e05a4a');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(900, 660, 180, 6);
+  ctx.fillRect(980, 620, 6, 90);
+  // watering can
+  ctx.fillStyle = '#4a6fa5';
+  rr(ctx, 1120, 640, 40, 30, 6, '#4a6fa5');
+  ctx.fillStyle = '#3a5a8a';
+  ctx.fillRect(1155, 630, 6, 20);
+  ctx.fillRect(1155, 628, 20, 6);
+  // stepping stones extra
+  ctx.fillStyle = '#b8a88a';
+  for (let i = 0; i < 6; i++) {
+    circle(ctx, 520 + i * 30, 420 + i * 40, 14, '#b8a88a');
+  }
 }
 
 // ---------- scene: kitchen ----------
@@ -548,6 +619,57 @@ function drawKitchen(ctx, changed, t) {
   rr(ctx, 300, 560, 400, 100, 12, changed ? '#6a8ae8' : '#e86a8a');
   ctx.fillStyle = 'rgba(255,255,255,0.25)';
   for (let i = 0; i < 5; i++) ctx.fillRect(320 + i * 75, 580, 50, 60);
+  // floorboards shading
+  ctx.fillStyle = 'rgba(0,0,0,0.06)';
+  for (let i = 0; i < 12; i++) ctx.fillRect(i * 107, 320, 3, FIELD.height + 320);
+  for (let j = 0; j < 10; j++) {
+    ctx.fillStyle = 'rgba(0,0,0,0.04)';
+    ctx.fillRect(0, 320 + j * 70, FIELD.width, 2);
+  }
+  // midground: window curtains + cabinets
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.fillRect(900, 90, 260, 20);
+  ctx.fillStyle = '#8b6a4a';
+  ctx.fillRect(900, 270, 260, 12);
+  // lower cabinets + cat basket + stool + crates + plant pots
+  ctx.fillStyle = '#8b6a4a';
+  ctx.fillRect(100, 540, 320, 40);
+  ctx.fillStyle = '#6b4a2a';
+  for (let i = 0; i < 5; i++) {
+    ctx.fillRect(110 + i * 62, 548, 52, 24);
+    ctx.fillStyle = '#ffd166';
+    circle(ctx, 136 + i * 62, 560, 3, '#ffd166');
+    ctx.fillStyle = '#6b4a2a';
+  }
+  // cat basket
+  ctx.fillStyle = '#c9a87a';
+  rr(ctx, 880, 560, 70, 40, 12, '#c9a87a');
+  ctx.fillStyle = '#a08060';
+  rr(ctx, 885, 565, 60, 30, 10, '#a08060');
+  ctx.fillStyle = '#e08a3c';
+  circle(ctx, 915, 580, 12, '#e08a3c');
+  // stool
+  ctx.fillStyle = '#a06a3a';
+  ctx.beginPath(); ctx.ellipse(1000, 580, 24, 10, 0, Math.PI * 2, 0); ctx.fill();
+  ctx.fillStyle = '#6b4a2a';
+  ctx.fillRect(988, 580, 4, 40);
+  ctx.fillRect(1010, 580, 4, 40);
+  // crates
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = '#8b6a4a';
+    rr(ctx, 1060 + i * 60, 560, 46, 40, 4, '#8b6a4a');
+    ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 2;
+    ctx.strokeRect(1060 + i * 60, 560, 46, 40);
+  }
+  // plant pots
+  drawPlant(ctx, 1180, 520, 50, '#3fa34d');
+  drawPlant(ctx, 120, 520, 45, '#2d7a3e');
+  // more jars on shelves (surround diff)
+  const jarCols = ['#e88a6a', '#6aa8e8', '#e8d86a', '#a86ae8', '#6ae8a8', '#e86a8a'];
+  for (let i = 0; i < 6; i++) {
+    ctx.fillStyle = jarCols[i];
+    rr(ctx, 60 + i * 70, 172, 28, 22, 5, jarCols[i]);
+  }
 }
 
 // ---------- scene: beach ----------
@@ -792,7 +914,7 @@ function drawMarket(ctx, changed, t) {
     rr(ctx, sx + sw / 2 - 40, 210, 80, 26, 6, '#fff');
     const labels = ['NOODLES', 'TEA', 'TOYS', 'FRUIT'];
     ctx.fillStyle = '#333';
-    text(ctx, labels[i], sx + sw / 2, 223, 11, '#333', 'center', '800');
+    text(ctx, labels[i], sx + sw / 2, 218, 11, '#333', 'center', '800');
   }
   // lanterns (diff colour one)
   for (let i = 0; i < 6; i++) {
@@ -805,7 +927,7 @@ function drawMarket(ctx, changed, t) {
   for (let i = 0; i < 4; i++) {
     rr(ctx, 90 + i * 300, 275, 120, 34, 6, '#fff');
     const letter = (changed && i === 1) ? 'B' : 'A';
-    text(ctx, `Stall ${letter}${i + 1}`, 150 + i * 300, 292, 16, '#333', 'center');
+    text(ctx, `Stall ${letter}${i + 1}`, 150 + i * 300, 286, 16, '#333', 'center');
   }
   // crowd silhouettes (diff count) varied
   const crowd = changed ? 9 : 10;
@@ -855,6 +977,70 @@ function drawMarket(ctx, changed, t) {
     ctx.moveTo(620, 140); ctx.lineTo(650, 140); ctx.lineTo(638, 128);
   }
   ctx.stroke();
+  // midground: stall interiors
+  for (let i = 0; i < 4; i++) {
+    const sx = 70 + i * 305;
+    const sw = [230, 260, 220, 250][i];
+    ctx.fillStyle = '#b8a88a';
+    ctx.fillRect(sx + 10, 275, sw - 20, 110);
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    for (let k = 0; k < 4; k++) ctx.fillRect(sx + 12 + k * 50, 280, 40, 6);
+  }
+  // ground density: crates, barrels, bunting, string lights across top
+  ctx.fillStyle = '#8b6a4a';
+  for (let i = 0; i < 8; i++) {
+    const cx = 60 + i * 150;
+    const cy = 560 + (i % 3) * 20;
+    rr(ctx, cx, cy, 40, 34, 4, '#8b6a4a');
+    ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 2;
+    ctx.strokeRect(cx, cy, 40, 34);
+  }
+  ctx.fillStyle = '#6b4a2a';
+  for (let i = 0; i < 6; i++) {
+    const bx = 120 + i * 200;
+    const by = 580;
+    ctx.beginPath(); ctx.ellipse(bx, by, 18, 22, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#8b6a4a';
+    ctx.fillRect(bx - 18, by - 26, 36, 6);
+    ctx.fillStyle = '#6b4a2a';
+  }
+  // bunting across top
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, 160); ctx.lineTo(FIELD.width, 160); ctx.stroke();
+  for (let i = 0; i < 18; i++) {
+    const fx = i * 72;
+    ctx.fillStyle = ['#e05a4a', '#f2c94c', '#6ee7a8', '#7dd3fc'][i % 4];
+    ctx.beginPath();
+    ctx.moveTo(fx, 160);
+    ctx.lineTo(fx + 20, 185);
+    ctx.lineTo(fx + 40, 160);
+    ctx.closePath(); ctx.fill();
+  }
+  // string lights across top
+  for (let i = 0; i < 14; i++) {
+    const x = 60 + i * 90 + Math.sin(t * 0.5 + i) * 2;
+    const y = 130 + Math.sin(t * 0.7 + i * 0.6) * 3;
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 1;
+    if (i > 0) { ctx.beginPath(); ctx.moveTo(60 + (i - 1) * 90, 130); ctx.lineTo(x, y); ctx.stroke(); }
+    circle(ctx, x, y, 4, '#ffd166');
+    ctx.fillStyle = 'rgba(255,209,102,0.3)';
+    circle(ctx, x, y, 9, 'rgba(255,209,102,0.3)');
+  }
+  // ground reflections extra
+  ctx.fillStyle = 'rgba(255,209,102,0.08)';
+  for (let i = 0; i < 10; i++) {
+    ctx.fillRect(40 + i * 120, 260, 60, 460);
+  }
+  // varied stall goods piles
+  for (let i = 0; i < 4; i++) {
+    const sx = 70 + i * 305;
+    const sw = [230, 260, 220, 250][i];
+    const gcols = ['#e05a4a', '#f2c94c', '#6ee7a8', '#7dd3fc', '#a86ae8', '#ff9a6a'];
+    for (let g = 0; g < 4; g++) {
+      ctx.fillStyle = gcols[(i * 2 + g) % gcols.length];
+      rr(ctx, sx + 12 + g * 40, 320 + (g % 2) * 4, 34, 24, 4, gcols[(i * 2 + g) % gcols.length]);
+    }
+  }
 }
 
 // ---------- scene: library ----------
