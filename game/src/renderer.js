@@ -26,10 +26,9 @@ export function createRenderer(canvas) {
     const p = PANELS;
     const px = panelIndex === 0 ? p.leftX : p.rightX;
     const py = p.top;
-    const scale = Math.min(p.width / FIELD.width, p.height / FIELD.height);
-    const ox = px + (p.width - FIELD.width * scale) / 2;
-    const oy = py + (p.height - FIELD.height * scale) / 2;
-    return { px, py, scale, ox, oy, w: p.width, h: p.height };
+    const scaleX = p.width / FIELD.width;
+    const scaleY = p.height / FIELD.height;
+    return { px, py, scaleX, scaleY, ox: px, oy: py, w: p.width, h: p.height };
   }
   window.__panelTransform = panelTransform;
 
@@ -64,7 +63,7 @@ export function createRenderer(canvas) {
     ctx.rect(tr.px, tr.py, tr.w, tr.h);
     ctx.clip();
     ctx.translate(tr.ox, tr.oy);
-    ctx.scale(tr.scale, tr.scale);
+    ctx.scale(tr.scaleX, tr.scaleY);
     // clip to field
     ctx.beginPath();
     ctx.rect(0, 0, FIELD.width, FIELD.height);
@@ -78,20 +77,32 @@ export function createRenderer(canvas) {
       const ring = state.ringEffects.find(r => r.x === d.x && r.y === d.y);
       const age = ring ? (t - ring.start) : 1;
       const progress = Math.min(1, age / 0.4);
-      const radius = d.r + 6 + progress * 10;
-      ctx.strokeStyle = PALETTE.ring;
+      const baseR = Math.min(42, Math.max(34, d.r > 40 ? 40 : d.r + 8));
+      const radius = baseR + (1 - progress) * 8;
+      // outer white ring
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, radius + 3, 0, Math.PI * 2);
+      ctx.stroke();
+      // inner green ring
+      ctx.strokeStyle = '#6ee7a8';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(d.x, d.y, radius, 0, Math.PI * 2);
       ctx.stroke();
-      // checkmark
+      // check badge
       if (progress >= 1) {
-        ctx.strokeStyle = '#6ee7a8';
-        ctx.lineWidth = 4;
+        ctx.fillStyle = '#6ee7a8';
         ctx.beginPath();
-        ctx.moveTo(d.x - 8, d.y);
-        ctx.lineTo(d.x - 2, d.y + 8);
-        ctx.lineTo(d.x + 10, d.y - 8);
+        ctx.arc(d.x, d.y, 12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#0b1020';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(d.x - 5, d.y);
+        ctx.lineTo(d.x - 1, d.y + 5);
+        ctx.lineTo(d.x + 6, d.y - 5);
         ctx.stroke();
       }
     }
@@ -126,18 +137,24 @@ export function createRenderer(canvas) {
     }
 
     // wrong X
-    if (state.wrongX && t - state.wrongX.born < 0.6) {
+    if (state.wrongX && t - state.wrongX.born < 0.7) {
       const w = state.wrongX;
       if (w.panel === panelIndex) {
         const age = t - w.born;
-        const shake = Math.sin(age * 40) * 4 * (1 - age / 0.6);
+        const shake = Math.sin(age * 40) * 5 * (1 - age / 0.7);
         ctx.strokeStyle = '#ff6b7a';
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 6;
         ctx.beginPath();
-        ctx.moveTo(w.x + shake - 12, w.y - 12);
-        ctx.lineTo(w.x + shake + 12, w.y + 12);
-        ctx.moveTo(w.x + shake + 12, w.y - 12);
-        ctx.lineTo(w.x + shake - 12, w.y + 12);
+        ctx.moveTo(w.x + shake - 16, w.y - 16);
+        ctx.lineTo(w.x + shake + 16, w.y + 16);
+        ctx.moveTo(w.x + shake + 16, w.y - 16);
+        ctx.lineTo(w.x + shake - 16, w.y + 16);
+        ctx.stroke();
+        // circle
+        ctx.strokeStyle = 'rgba(255,107,122,0.6)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(w.x + shake, w.y, 22, 0, Math.PI * 2);
         ctx.stroke();
       }
     }
@@ -147,26 +164,32 @@ export function createRenderer(canvas) {
       const age = t - f.start;
       if (age < 0 || age > 1.2) continue;
       ctx.globalAlpha = 1 - age / 1.2;
-      text(f.text, f.x, f.y - age * 40, 22, f.color, 'center', '800');
+      ctx.font = `900 26px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+      ctx.strokeText(f.text, f.x, f.y - age * 40);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y - age * 40);
       ctx.globalAlpha = 1;
     }
 
     ctx.restore();
 
-    // panel label chip (subtle, top-left)
-    ctx.fillStyle = 'rgba(0,0,0,0.45)';
-    roundRect(tr.px + 8, tr.py + 8, 110, 24, 6, 'rgba(0,0,0,0.45)');
-    text(panelIndex === 0 ? 'ORIGINAL' : 'FIND CHANGES', tr.px + 14, tr.py + 20, 13, '#fff', 'left', '700');
+    // panel label chip (A/B, top-left)
+    roundRect(tr.px + 8, tr.py + 8, 46, 26, 6, 'rgba(0,0,0,0.55)');
+    text(panelIndex === 0 ? 'A' : 'B', tr.px + 31, tr.py + 21, 16, '#fff', 'center', '800');
 
     // lens
     if (state.lens && state.lensPos.panel === panelIndex) {
       const lp = state.lensPos;
       const tr2 = panelTransform(panelIndex);
-      const sx = (lp.x - tr2.ox) / tr2.scale;
-      const sy = (lp.y - tr2.oy) / tr2.scale;
+      const sx = (lp.x - tr2.ox) / tr2.scaleX;
+      const sy = (lp.y - tr2.oy) / tr2.scaleY;
       ctx.save();
       ctx.beginPath();
-      ctx.arc(lp.x, lp.y, 90, 0, Math.PI * 2);
+      ctx.arc(lp.x, lp.y, 75, 0, Math.PI * 2);
       ctx.clip();
       ctx.translate(lp.x, lp.y);
       ctx.scale(2.4, 2.4);
@@ -181,7 +204,7 @@ export function createRenderer(canvas) {
       ctx.strokeStyle = 'rgba(255,255,255,0.9)';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(lp.x, lp.y, 90, 0, Math.PI * 2);
+      ctx.arc(lp.x, lp.y, 75, 0, Math.PI * 2);
       ctx.stroke();
     }
   }
@@ -189,38 +212,39 @@ export function createRenderer(canvas) {
   function drawHud(state, level) {
     ctx.fillStyle = PALETTE.hud;
     ctx.fillRect(0, 0, FIELD.width, HUD_H);
-    // logo
-    text('Twinlight Atelier', 16, 20, 20, PALETTE.accent, 'left', '800');
-    text('Spot the Difference', 16, 44, 12, PALETTE.muted, 'left');
-    // level name
-    text(level.name, FIELD.width / 2, 22, 20, PALETTE.text, 'center', '700');
-    // found dots
+    // logo (left, safe margin)
+    text('Twinlight Atelier', 24, 18, 18, PALETTE.accent, 'left', '800');
+    text('Spot the Difference', 24, 40, 11, PALETTE.muted, 'left');
+    // level name + counter (centre), stacked
+    text(level.name, FIELD.width / 2, 16, 18, PALETTE.text, 'center', '700');
     const total = level.diffs.length;
     const found = state.found.length;
-    text(`${found}/${total} found`, FIELD.width / 2, 46, 14, PALETTE.muted, 'center');
-    const dotStart = FIELD.width / 2 - (total * 14) / 2;
+    text(`${found}/${total} found`, FIELD.width / 2, 36, 13, PALETTE.muted, 'center');
+    const dotStart = FIELD.width / 2 - (total * 12) / 2;
     for (let i = 0; i < total; i++) {
       ctx.fillStyle = i < found ? PALETTE.good : 'rgba(255,255,255,0.25)';
       ctx.beginPath();
-      ctx.arc(dotStart + i * 14 + 7, 54, 5, 0, Math.PI * 2);
+      ctx.arc(dotStart + i * 12 + 6, 52, 4, 0, Math.PI * 2);
       ctx.fill();
     }
-    // timer
+    // right cluster: timer, score, hints, buttons
+    const timerCx = FIELD.width - 300;
     const m = Math.floor(state.time / 60);
     const s = Math.floor(state.time % 60);
     const ts = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    text(ts, FIELD.width - 260, 22, 24, PALETTE.text, 'center', '800');
-    text(`par ${Math.floor(level.par / 60)}:${String(level.par % 60).padStart(2, '0')}`, FIELD.width - 260, 46, 12, PALETTE.muted, 'center');
-    // score
-    text(String(state.score), FIELD.width - 150, 22, 24, PALETTE.accent, 'center', '800');
-    text('score', FIELD.width - 150, 46, 12, PALETTE.muted, 'center');
-    // hints
-    text(`Hints ${state.hintsLeft}`, FIELD.width - 60, 22, 16, PALETTE.text, 'center', '700');
-    // buttons
-    roundRect(FIELD.width - 40, 10, 30, 30, 6, 'rgba(255,255,255,0.1)');
-    text(state.muted ? 'U' : 'M', FIELD.width - 25, 25, 14, PALETTE.text, 'center', '700');
-    roundRect(FIELD.width - 40, 46, 30, 22, 6, 'rgba(255,255,255,0.1)');
-    text('||', FIELD.width - 25, 57, 12, PALETTE.text, 'center', '700');
+    text(ts, timerCx, 18, 22, PALETTE.text, 'center', '800');
+    text(`par ${Math.floor(level.par / 60)}:${String(level.par % 60).padStart(2, '0')}`, timerCx, 42, 11, PALETTE.muted, 'center');
+    const scoreCx = FIELD.width - 200;
+    text(String(state.score), scoreCx, 18, 22, PALETTE.accent, 'center', '800');
+    text('score', scoreCx, 42, 11, PALETTE.muted, 'center');
+    const hintsCx = FIELD.width - 100;
+    text(`Hints ${state.hintsLeft}`, hintsCx, 20, 14, PALETTE.text, 'center', '700');
+    // buttons (safe margin from right edge)
+    const bx = FIELD.width - 46;
+    roundRect(bx, 6, 30, 26, 6, 'rgba(255,255,255,0.1)');
+    text(state.muted ? 'U' : 'M', bx + 15, 19, 13, PALETTE.text, 'center', '700');
+    roundRect(bx, 38, 30, 20, 6, 'rgba(255,255,255,0.1)');
+    text('||', bx + 15, 48, 11, PALETTE.text, 'center', '700');
   }
 
   function drawTitle(state, t) {
@@ -242,10 +266,24 @@ export function createRenderer(canvas) {
   }
 
   function drawMap(state, t) {
-    ctx.fillStyle = PALETTE.bg;
+    // bright gradient background
+    const g = ctx.createLinearGradient(0, 0, 0, FIELD.height);
+    g.addColorStop(0, '#1a3a5a');
+    g.addColorStop(0.5, '#2a4a6a');
+    g.addColorStop(1, '#0f2a40');
+    ctx.fillStyle = g;
     ctx.fillRect(0, 0, FIELD.width, FIELD.height);
+    // pattern dots
+    ctx.fillStyle = 'rgba(255,255,255,0.06)';
+    for (let i = 0; i < 80; i++) {
+      ctx.beginPath();
+      ctx.arc((i * 97) % FIELD.width, (i * 53) % FIELD.height, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
     text('Level Map', FIELD.width / 2, 40, 32, PALETTE.accent, 'center', '800');
-    text(`Total score: ${state.totalScore}`, FIELD.width / 2, 72, 16, PALETTE.muted, 'center');
+    // total score chip
+    roundRect(FIELD.width / 2 - 90, 62, 180, 28, 14, 'rgba(0,0,0,0.35)', 'rgba(255,255,255,0.2)');
+    text(`Total score: ${state.totalScore}`, FIELD.width / 2, 76, 14, PALETTE.text, 'center', '700');
     const cols = 3;
     for (let i = 0; i < LEVELS.length; i++) {
       const col = i % cols;
@@ -254,8 +292,8 @@ export function createRenderer(canvas) {
       const y = 120 + row * 260;
       const unlocked = i < state.unlocked;
       // card
-      roundRect(x, y, 300, 220, 12, unlocked ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)', 'rgba(255,255,255,0.15)');
-      // thumbnail: draw scene small
+      roundRect(x, y, 300, 220, 12, unlocked ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)', 'rgba(255,255,255,0.2)');
+      // thumbnail
       if (unlocked) {
         ctx.save();
         ctx.beginPath();
@@ -268,19 +306,31 @@ export function createRenderer(canvas) {
         if (fn) fn(ctx, false, 1.0);
         ctx.restore();
       } else {
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.fillRect(x + 10, y + 10, 280, 150);
         text('Locked', x + 150, y + 85, 20, PALETTE.muted, 'center');
       }
       text(LEVELS[i].name, x + 150, y + 180, 16, PALETTE.text, 'center', '700');
       const st = state.stars[i] || 0;
       for (let k = 0; k < 3; k++) {
-        ctx.fillStyle = k < st ? PALETTE.accent : 'rgba(255,255,255,0.2)';
+        const filled = k < st;
+        ctx.fillStyle = filled ? PALETTE.accent : 'rgba(255,255,255,0.2)';
+        const cx = x + 120 + k * 30;
+        const cy = y + 200;
+        // star shape
         ctx.beginPath();
-        ctx.arc(x + 120 + k * 30, y + 200, 8, 0, Math.PI * 2);
+        ctx.moveTo(cx, cy - 10);
+        for (let j = 1; j <= 10; j++) {
+          const a = (j * Math.PI) / 5 - Math.PI / 2;
+          const r = j % 2 === 0 ? 10 : 4;
+          ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        }
+        ctx.closePath();
         ctx.fill();
       }
     }
     // back button
-    roundRect(40, FIELD.height - 60, 120, 40, 8, 'rgba(255,255,255,0.1)');
+    roundRect(40, FIELD.height - 60, 120, 40, 8, 'rgba(255,255,255,0.12)');
     text('Back', 100, FIELD.height - 40, 16, PALETTE.text, 'center');
   }
 

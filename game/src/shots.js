@@ -34,7 +34,7 @@ export function stageShot(name, stateObj) {
     const lvl = LEVELS[1];
     S.ringEffects = S.found.map(i => ({ x: lvl.diffs[i].x, y: lvl.diffs[i].y, start: S.t - 1, combo: 1 }));
     S.lens = true;
-    S.lensPos = { x: 980, y: 420, panel: 1 };
+    S.lensPos = { x: 1020, y: 160, panel: 1 };
   } else if (name === 'market') {
     S.levelIndex = 3;
     S.found = [0, 1];

@@ -42,7 +42,7 @@ export const LEVELS = [
     diffs: [
       { x: 540, y: 198, r: 32 },  // lantern colour
       { x: 450, y: 292, r: 37 },  // sign letter
-      { x: 276, y: 375, r: 31 },  // goods count
+      { x: 300, y: 375, r: 46 },  // goods count
       { x: 1140, y: 530, r: 37 },  // crowd count
       { x: 540, y: 160, r: 21 },  // flag colour
       { x: 640, y: 140, r: 28 },  // arrow direction

@@ -104,20 +104,21 @@ function handleCompleteClick(x, y) {
 function handlePlayClick(x, y) {
   // HUD buttons
   if (y < 64) {
+    const bx = FIELD.width - 46;
     // mute button
-    if (x >= FIELD.width - 40 && x <= FIELD.width - 10 && y >= 10 && y <= 40) {
+    if (x >= bx && x <= bx + 30 && y >= 6 && y <= 32) {
       state.muted = !state.muted;
       audio.setMuted(state.muted);
       save();
       return;
     }
     // pause button
-    if (x >= FIELD.width - 40 && x <= FIELD.width - 10 && y >= 46 && y <= 68) {
+    if (x >= bx && x <= bx + 30 && y >= 38 && y <= 58) {
       state.screen = state.screen === 'paused' ? 'play' : 'paused';
       return;
     }
     // hint button area (hints text) - click to use hint
-    if (x >= FIELD.width - 90 && x <= FIELD.width - 30 && y >= 10 && y <= 40) {
+    if (x >= FIELD.width - 130 && x <= FIELD.width - 70 && y >= 4 && y <= 40) {
       if (useHint()) audio.hint();
       return;
     }
@@ -127,8 +128,8 @@ const panel = (x >= PANELS.leftX && x <= PANELS.leftX + PANELS.width) ? 0 :
                 (x >= PANELS.rightX && x <= PANELS.rightX + PANELS.width) ? 1 : -1;
   if (panel < 0) return;
   const tr = renderer.panelTransform(panel);
-  const sx = (x - tr.ox) / tr.scale;
-  const sy = (y - tr.oy) / tr.scale;
+  const sx = (x - tr.ox) / tr.scaleX;
+  const sy = (y - tr.oy) / tr.scaleY;
   if (sx < 0 || sy < 0 || sx > FIELD.width || sy > FIELD.height) return;
   guessAt(sx, sy, panel);
 }
