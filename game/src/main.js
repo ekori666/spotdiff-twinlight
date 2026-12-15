@@ -58,15 +58,24 @@ function guessAt(x, y, panel) {
 }
 
 function handleTitleClick(x, y) {
-  const btns = [360, 420, 480];
-  for (let i = 0; i < btns.length; i++) {
-    if (x >= FIELD.width / 2 - 110 && x <= FIELD.width / 2 + 110 && y >= btns[i] && y <= btns[i] + 44) {
-      if (i === 0) { startLevel(state.unlocked > 0 ? Math.min(state.unlocked - 1, 0) : 0); state.levelIndex = 0; resetLevel(); state.screen = 'play'; }
-      else if (i === 1) state.screen = 'map';
-      else {
-        // how to play: show alert-like overlay not implemented; go to map
-        state.screen = 'map';
-      }
+  const cx = FIELD.width / 2;
+  const cardY = 95, cardH = 470;
+  const btnY = cardY + cardH - 80;
+  if (x >= cx - 130 && x <= cx + 130 && y >= btnY && y <= btnY + 44) {
+    state.levelIndex = 0; resetLevel(); state.screen = 'play'; startLevel(0);
+    return;
+  }
+  const pillW = 150, pillH = 32, gap = 10, pillsPerRow = 3;
+  const rowW = pillsPerRow * pillW + (pillsPerRow - 1) * gap;
+  const startX = (FIELD.width - rowW) / 2;
+  const pillY0 = cardY + cardH + 12;
+  for (let i = 0; i < LEVELS.length; i++) {
+    const col = i % pillsPerRow;
+    const row = Math.floor(i / pillsPerRow);
+    const px = startX + col * (pillW + gap);
+    const py = pillY0 + row * (pillH + gap);
+    if (x >= px && x <= px + pillW && y >= py && y <= py + pillH) {
+      if (i < state.unlocked) startLevel(i);
       return;
     }
   }

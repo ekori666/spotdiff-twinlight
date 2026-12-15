@@ -179,6 +179,11 @@ export function createRenderer(canvas) {
     // panel label chip (A/B, top-left)
     roundRect(tr.px + 8, tr.py + 8, 46, 26, 6, 'rgba(0,0,0,0.55)');
     text(panelIndex === 0 ? 'A' : 'B', tr.px + 31, tr.py + 21, 16, '#fff', 'center', '800');
+    // panel name label (top-centre, always visible)
+    const pname = panelIndex === 0 ? 'ORIGINAL' : 'WITH 11 DIFFERENCES';
+    const pw = panelIndex === 0 ? 110 : 180;
+    roundRect(tr.px + (tr.w - pw) / 2, tr.py + 8, pw, 24, 6, 'rgba(0,0,0,0.6)');
+    text(pname, tr.px + tr.w / 2, tr.py + 20, 12, '#fff', 'center', '800');
 
     // lens
     if (state.lens && state.lensPos.panel === panelIndex) {
@@ -210,56 +215,98 @@ export function createRenderer(canvas) {
   function drawHud(state, level) {
     ctx.fillStyle = PALETTE.hud;
     ctx.fillRect(0, 0, FIELD.width, HUD_H);
-    // logo (left, safe margin)
-    text('Twinlight Atelier', 24, 18, 18, PALETTE.accent, 'left', '800');
-    text('Spot the Difference', 24, 40, 11, PALETTE.muted, 'left');
-    // level name + counter (centre), stacked
-    text(level.name, FIELD.width / 2, 16, 18, PALETTE.text, 'center', '700');
     const total = level.diffs.length;
     const found = state.found.length;
-    text(`${found}/${total} found`, FIELD.width / 2, 36, 13, PALETTE.muted, 'center');
-    const dotStart = FIELD.width / 2 - (total * 12) / 2;
-    for (let i = 0; i < total; i++) {
-      ctx.fillStyle = i < found ? PALETTE.good : 'rgba(255,255,255,0.25)';
-      ctx.beginPath();
-      ctx.arc(dotStart + i * 12 + 6, 52, 4, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    // right cluster: timer, score, hints, buttons
-    const timerCx = FIELD.width - 300;
+    const remaining = total - found;
+    // left title
+    text('Lantern Market', 16, 16, 14, PALETTE.accent, 'left', '800');
+    text('Spot the Difference', 16, 34, 10, PALETTE.muted, 'left');
+    // centre-top HUGE remaining count
+    const bigText = found === 0 ? `${total} TO FIND` : `${remaining} LEFT`;
+    text(bigText, FIELD.width / 2, 24, 40, '#ffffff', 'center', '900');
+    // right: timer + score (top)
     const m = Math.floor(state.time / 60);
     const s = Math.floor(state.time % 60);
     const ts = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    text(ts, timerCx, 18, 22, PALETTE.text, 'center', '800');
-    text(`par ${Math.floor(level.par / 60)}:${String(level.par % 60).padStart(2, '0')}`, timerCx, 42, 11, PALETTE.muted, 'center');
-    const scoreCx = FIELD.width - 200;
-    text(String(state.score), scoreCx, 18, 22, PALETTE.accent, 'center', '800');
-    text('score', scoreCx, 42, 11, PALETTE.muted, 'center');
-    const hintsCx = FIELD.width - 100;
-    text(`Hints ${state.hintsLeft}`, hintsCx, 20, 14, PALETTE.text, 'center', '700');
+    text(ts, FIELD.width - 330, 18, 22, PALETTE.text, 'center', '800');
+    text('time', FIELD.width - 330, 40, 10, PALETTE.muted, 'center');
+    text(String(state.score), FIELD.width - 230, 18, 22, PALETTE.accent, 'center', '800');
+    text('score', FIELD.width - 230, 40, 10, PALETTE.muted, 'center');
+    // bottom row chips
+    roundRect(16, 40, 250, 20, 10, 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.2)');
+    text(`Level ${state.levelIndex + 1} — ${level.name}`, 141, 50, 12, PALETTE.text, 'center', '700');
+    roundRect(276, 40, 90, 20, 10, 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.2)');
+    text(`Found ${found}/${total}`, 321, 50, 12, PALETTE.text, 'center', '700');
+    roundRect(FIELD.width - 170, 40, 120, 20, 10, 'rgba(251,191,36,0.15)', 'rgba(251,191,36,0.4)');
+    text(`Hint (${state.hintsLeft}) · −150`, FIELD.width - 110, 50, 12, PALETTE.hint, 'center', '700');
     // buttons (safe margin from right edge)
     const bx = FIELD.width - 46;
     roundRect(bx, 6, 30, 26, 6, 'rgba(255,255,255,0.1)');
     text(state.muted ? 'U' : 'M', bx + 15, 19, 13, PALETTE.text, 'center', '700');
     roundRect(bx, 38, 30, 20, 6, 'rgba(255,255,255,0.1)');
     text('||', bx + 15, 48, 11, PALETTE.text, 'center', '700');
+    // progress bar (full width) at bottom of HUD
+    const barY = HUD_H - 4;
+    ctx.fillStyle = 'rgba(255,255,255,0.15)';
+    ctx.fillRect(0, barY, FIELD.width, 4);
+    ctx.fillStyle = PALETTE.good;
+    ctx.fillRect(0, barY, FIELD.width * (found / total), 4);
   }
 
   function drawTitle(state, t) {
-    // two panels garden behind
+    // two panels night market behind
     const lvl = LEVELS[0];
-    for (let p = 0; p < 2; p++) drawScenePanel(p, { ...state, found: [] }, lvl, t);
-    // overlay
-    ctx.fillStyle = 'rgba(10,14,30,0.55)';
+    for (let p = 0; p < 2; p++) drawScenePanel(p, { ...state, found: [], screen: 'play' }, lvl, t);
+    // HUD visible around card
+    drawHud({ ...state, found: [], levelIndex: 0, screen: 'play', time: 0, score: 0, hintsLeft: 3 }, lvl);
+    // dim overlay
+    ctx.fillStyle = 'rgba(10,14,30,0.5)';
     ctx.fillRect(0, 0, FIELD.width, FIELD.height);
-    text('Twinlight Atelier', FIELD.width / 2, 200, 64, PALETTE.accent, 'center', '800');
-    text('Spot the Difference', FIELD.width / 2, 260, 28, PALETTE.text, 'center', '600');
-    text('Find every change between the twin scenes.', FIELD.width / 2, 300, 18, PALETTE.muted, 'center');
-    // buttons
-    const btns = ['Play', 'Levels', 'How to play'];
-    for (let i = 0; i < btns.length; i++) {
-      roundRect(FIELD.width / 2 - 110, 360 + i * 60, 220, 44, 10, 'rgba(255,255,255,0.12)', 'rgba(255,255,255,0.25)');
-      text(btns[i], FIELD.width / 2, 382 + i * 60, 20, PALETTE.text, 'center', '700');
+    // intro card
+    const cardW = Math.round(FIELD.width * 0.58);
+    const cardH = 470;
+    const cardX = Math.round((FIELD.width - cardW) / 2);
+    const cardY = 95;
+    roundRect(cardX, cardY, cardW, cardH, 16, 'rgba(12,18,40,0.92)', 'rgba(255,255,255,0.2)');
+    const cx = FIELD.width / 2;
+    text('Lantern Market', cx, cardY + 46, 40, PALETTE.accent, 'center', '900');
+    text('SPOT THE DIFFERENCE · 6 SCENES · 66 DIFFERENCES', cx, cardY + 86, 13, PALETTE.text, 'center', '700');
+    // world text (two lines)
+    text('The festival stalls hang twin pictures side by side,', cx, cardY + 120, 14, PALETTE.muted, 'center');
+    text('and one has been tampered with. Find every change before the lanterns burn down.', cx, cardY + 142, 14, PALETTE.muted, 'center');
+    const rules = [
+      'Click a difference on either panel.',
+      'Wrong click: +5 seconds.',
+      'Hint (3 per level): costs 150 points.',
+      'Quick finds build a combo.',
+      '11 differences per scene, 66 in all.',
+    ];
+    let ry = cardY + 180;
+    for (const r of rules) {
+      text('• ' + r, cx, ry, 13, PALETTE.text, 'center');
+      ry += 22;
+    }
+    text('Every difference is fair: removed, recoloured, moved, resized, flipped or added.', cx, ry + 6, 12, PALETTE.hint, 'center', '700');
+    // start button
+    const btnY = cardY + cardH - 80;
+    roundRect(cx - 130, btnY, 260, 44, 12, 'rgba(255,209,102,0.25)', 'rgba(255,209,102,0.6)');
+    text('Open the night market', cx, btnY + 22, 16, PALETTE.accent, 'center', '800');
+    text('Mouse/touch · H hint · P pause · arrows+Enter keyboard · magnifier', cx, btnY + 60, 10, PALETTE.muted, 'center');
+    // level-select pills under card
+    const pillW = 150, pillH = 32, gap = 10;
+    const pillsPerRow = 3;
+    const rowW = pillsPerRow * pillW + (pillsPerRow - 1) * gap;
+    const startX = (FIELD.width - rowW) / 2;
+    const pillY0 = cardY + cardH + 12;
+    for (let i = 0; i < LEVELS.length; i++) {
+      const col = i % pillsPerRow;
+      const row = Math.floor(i / pillsPerRow);
+      const px = startX + col * (pillW + gap);
+      const py = pillY0 + row * (pillH + gap);
+      const unlocked = i < state.unlocked;
+      const current = i === state.levelIndex;
+      roundRect(px, py, pillW, pillH, 8, current ? 'rgba(255,209,102,0.3)' : 'rgba(255,255,255,0.1)', current ? 'rgba(255,209,102,0.7)' : 'rgba(255,255,255,0.2)');
+      text(LEVELS[i].name, px + pillW / 2, py + pillH / 2, 11, unlocked ? PALETTE.text : PALETTE.muted, 'center', '700');
     }
   }
 
@@ -279,9 +326,10 @@ export function createRenderer(canvas) {
       ctx.fill();
     }
     text('Level Map', FIELD.width / 2, 40, 32, PALETTE.accent, 'center', '800');
+    text('6 scenes · 66 differences in all', FIELD.width / 2, 62, 14, PALETTE.muted, 'center');
     // total score chip
-    roundRect(FIELD.width / 2 - 90, 62, 180, 28, 14, 'rgba(0,0,0,0.35)', 'rgba(255,255,255,0.2)');
-    text(`Total score: ${state.totalScore}`, FIELD.width / 2, 76, 14, PALETTE.text, 'center', '700');
+    roundRect(FIELD.width / 2 - 90, 74, 180, 28, 14, 'rgba(0,0,0,0.35)', 'rgba(255,255,255,0.2)');
+    text(`Total score: ${state.totalScore}`, FIELD.width / 2, 88, 14, PALETTE.text, 'center', '700');
     const cols = 3;
     for (let i = 0; i < LEVELS.length; i++) {
       const col = i % cols;

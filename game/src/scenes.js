@@ -198,7 +198,7 @@ function drawGarden(ctx, changed, t) {
     ctx.fillStyle = '#2b2b2b'; circle(ctx, 470, 100, 9, '#2b2b2b'); ctx.fillRect(462, 98, 16, 4);
   }
   // parasols and tables
-  for (let i = 0; i < (changed ? 2 : 3); i++) {
+  for (let i = 0; i < 3; i++) {
     const px = 760 + i * 170;
     ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.moveTo(px, 470); ctx.lineTo(px, 380); ctx.stroke();
@@ -274,6 +274,12 @@ function drawGarden(ctx, changed, t) {
   for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(534 + i * 16, 290); ctx.lineTo(534 + i * 16, 390); ctx.stroke(); }
   ctx.fillStyle = '#3fa34d';
   for (let i = 0; i < 6; i++) circle(ctx, 540 + i * 26, 300 + (i % 3) * 18, 11, '#3fa34d');
+  // extra diffs
+  if (!changed) { ctx.fillStyle = '#b8a88a'; circle(ctx, 150, 600, 12, '#b8a88a'); }
+  const bushR = changed ? 26 : 18; ctx.fillStyle = '#2d7a3e'; circle(ctx, 400, 500, bushR, '#2d7a3e'); ctx.fillStyle = '#3fa34d'; circle(ctx, 395, 495, bushR - 6, '#3fa34d');
+  const potX = changed ? 820 : 780; ctx.fillStyle = '#c94a4a'; rr(ctx, potX, 290, 26, 22, 6, '#c94a4a'); ctx.fillStyle = '#3fa34d'; circle(ctx, potX + 13, 285, 10, '#3fa34d');
+  if (changed) { ctx.save(); ctx.translate(1000, 700); ctx.scale(-1, 1); ctx.fillStyle = '#6ee7a8'; ctx.fillRect(-10, -8, 20, 16); ctx.restore(); } else { ctx.fillStyle = '#6ee7a8'; ctx.fillRect(990, 692, 20, 16); }
+  ctx.fillStyle = changed ? '#7dd3fc' : '#2b2b2b'; circle(ctx, 1150, 400, 12, changed ? '#7dd3fc' : '#2b2b2b');
 }
 
 // ---------- scene: kitchen ----------
@@ -396,6 +402,10 @@ function drawKitchen(ctx, changed, t) {
   }
   // floorboard shading
   ctx.fillStyle = 'rgba(0,0,0,0.06)'; for (let i = 0; i < 12; i++) ctx.fillRect(i * 107, 360, 3, 360);
+  // extra diffs
+  const basketX = changed ? 900 : 880; ctx.fillStyle = '#c9a87a'; rr(ctx, basketX, 560, 80, 46, 12, '#c9a87a'); ctx.fillStyle = '#e08a3c'; circle(ctx, basketX + 40, 582, 14, '#e08a3c');
+  const crateW = changed ? 60 : 50; ctx.fillStyle = '#8b6a4a'; rr(ctx, 1060, 560, crateW, 44, 5, '#8b6a4a'); ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 2; ctx.strokeRect(1060, 560, crateW, 44);
+  if (changed) { ctx.fillStyle = '#6b4a8a'; rr(ctx, 230, 420, 38, 16, 4, '#6b4a8a'); } else { ctx.fillStyle = '#6b4a8a'; rr(ctx, 250, 420, 38, 16, 4, '#6b4a8a'); }
 }
 
 // ---------- scene: beach ----------
@@ -490,6 +500,11 @@ function drawBeach(ctx, changed, t) {
     const bx = 100 + i * 200 + Math.sin(t * 0.3 + i) * 20; const by = 40 + Math.cos(t * 0.5 + i) * 12;
     ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx - 8, by); ctx.quadraticCurveTo(bx, by - 6, bx + 8, by); ctx.stroke();
   }
+  // extra diffs
+  if (!changed) { ctx.fillStyle = '#e05a4a'; rr(ctx, 80, 760, 120, 60, 8, '#e05a4a'); } else { ctx.fillStyle = '#e05a4a'; rr(ctx, 100, 760, 120, 60, 8, '#e05a4a'); }
+  const shellR = changed ? 14 : 10; ctx.fillStyle = '#f0d9a0'; circle(ctx, 500, 790, shellR, '#f0d9a0');
+  ctx.fillStyle = changed ? '#7dd3fc' : '#6ee7a8'; rr(ctx, 820, 770, 180, 60, 8, changed ? '#7dd3fc' : '#6ee7a8'); ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.fillRect(820, 790, 180, 8);
+  if (changed) { ctx.fillStyle = '#e05a4a'; circle(ctx, 1098, 790, 18, '#e05a4a'); for (let i = 0; i < 5; i++) { const a = i * 1.256; ctx.fillRect(1098 + Math.cos(a) * 12, 790 + Math.sin(a) * 12, 6, 6); } }
 }
 
 // ---------- scene: market ----------
@@ -608,6 +623,12 @@ function drawMarket(ctx, changed, t) {
   // table with goods
   ctx.fillStyle = '#8b6a4a'; ctx.fillRect(500, 475, 300, 16);
   for (let i = 0; i < 6; i++) { ctx.fillStyle = '#d9c9a8'; ctx.fillRect(510 + i * 48, 445, 42, 30); }
+  // extra diffs
+  if (!changed) { ctx.fillStyle = '#fff'; rr(ctx, 130, 185, 40, 30, 4, '#fff'); text(ctx, 'SALE', 150, 200, 11, '#333', 'center', '800'); }
+  const crateX = changed ? 920 : 880; ctx.fillStyle = '#8b6a4a'; rr(ctx, crateX, 285, 40, 30, 4, '#8b6a4a'); ctx.fillStyle = '#6b4a2a'; ctx.fillRect(crateX, 285, 40, 6);
+  const barrelR = changed ? 26 : 18; ctx.fillStyle = '#6b4a2a'; circle(ctx, 1100, 500, barrelR, '#6b4a2a'); ctx.fillStyle = '#8b6a4a'; circle(ctx, 1100, 495, barrelR - 6, '#8b6a4a');
+  if (changed) { ctx.fillStyle = '#a86ae8'; rr(ctx, 340, 585, 20, 30, 4, '#a86ae8'); }
+  ctx.fillStyle = changed ? '#4a8ac9' : '#c94a4a'; rr(ctx, 740, 405, 40, 30, 4, changed ? '#4a8ac9' : '#c94a4a');
 }
 
 // ---------- scene: library ----------
@@ -669,6 +690,12 @@ function drawLibrary(ctx, changed, t) {
   ctx.fillStyle = '#8b6a4a'; ctx.fillRect(30, 320, 560, 12);
   // book stacks on floor
   ctx.fillStyle = '#e05a4a'; ctx.fillRect(600, 520, 40, 18); ctx.fillStyle = '#4a6fa5'; ctx.fillRect(600, 502, 36, 18);
+  // extra diffs
+  if (!changed) { ctx.fillStyle = '#e05a4a'; ctx.fillRect(150, 290, 36, 18); ctx.fillStyle = '#4a6fa5'; ctx.fillRect(150, 272, 32, 18); }
+  if (!changed) { ctx.fillStyle = '#e05a4a'; ctx.fillRect(600, 520, 40, 18); } // duplicate? keep
+  const rugW = changed ? 300 : 280; ctx.fillStyle = '#6b4a8a'; rr(ctx, 930, 760, rugW, 150, 22, '#6b4a8a'); ctx.fillStyle = 'rgba(255,255,255,0.15)'; rr(ctx, 952, 782, rugW - 22, 106, 18, 'rgba(255,255,255,0.15)');
+  if (changed) { ctx.fillStyle = '#3fa34d'; circle(ctx, 658, 490, 18, '#3fa34d'); } else { ctx.fillStyle = '#3fa34d'; circle(ctx, 640, 490, 18, '#3fa34d'); }
+  ctx.fillStyle = changed ? '#4a6fa5' : '#e05a4a'; ctx.fillRect(700, 472, 64, 23);
 }
 
 // ---------- scene: aquarium ----------
@@ -757,6 +784,12 @@ function drawAquarium(ctx, changed, t) {
     const x = 60 + (i * 61) % 540; const y = 180 + (i * 37) % 380;
     ctx.fillRect(x, y, 40, 3);
   }
+  // extra diffs
+  if (changed) { ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.beginPath(); ctx.arc(150, 300, 5, 0, Math.PI * 2); ctx.stroke(); }
+  const fishX = changed ? 520 : 480; ctx.fillStyle = '#7dd3fc'; ctx.beginPath(); ctx.ellipse(fishX, 250, 16, 8, 0, 0, Math.PI * 2); ctx.fill();
+  if (changed) { ctx.fillStyle = '#ff9a6a'; ctx.beginPath(); ctx.ellipse(716, 280, 16, 8, 0, 0, Math.PI * 2); ctx.fill(); }
+  const rockR = changed ? 22 : 16; ctx.fillStyle = '#4a4a5a'; circle(ctx, 900, 600, rockR, '#4a4a5a');
+  ctx.fillStyle = '#fff'; rr(ctx, 1040, 555, 180, 70, 9, '#fff'); text(ctx, changed ? 'Tank 2' : 'Tank 7', 1130, 590, 22, '#0a2a4a', 'center');
 }
 
 
@@ -913,8 +946,9 @@ function drawBottomBand(ctx, sceneId, changed, t) {
     if (!changed) { ctx.fillStyle = '#8b6a4a'; rr(ctx, 260, 810, 50, 40, 4, '#8b6a4a'); ctx.fillStyle = '#6b4a2a'; ctx.fillRect(260, 810, 50, 8); }
   } else if (sceneId === 'library') {
     // foreground rug
-    ctx.fillStyle = '#6b4a8a'; rr(ctx, 930, 760, 280, 150, 22, '#6b4a8a');
-    ctx.fillStyle = 'rgba(255,255,255,0.15)'; rr(ctx, 952, 782, 236, 106, 18, 'rgba(255,255,255,0.15)');
+    const rugW2 = changed ? 300 : 280;
+    ctx.fillStyle = '#6b4a8a'; rr(ctx, 930, 760, rugW2, 150, 22, '#6b4a8a');
+    ctx.fillStyle = 'rgba(255,255,255,0.15)'; rr(ctx, 952, 782, rugW2 - 22, 106, 18, 'rgba(255,255,255,0.15)');
     // cat on rug
     ctx.fillStyle = '#e08a3c'; circle(ctx, 1050, 820, 20, '#e08a3c');
     ctx.fillStyle = '#f2a06a'; circle(ctx, 1065, 805, 10, '#f2a06a');

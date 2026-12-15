@@ -1,6 +1,6 @@
 [
   { "name": "1-cover.jpg", "query": "?shot=cover&seed=1" },
-  { "name": "2-kitchen.jpg", "query": "?shot=kitchen&seed=1" },
-  { "name": "3-market.jpg", "query": "?shot=market&seed=1" },
+  { "name": "2-market.jpg", "query": "?shot=market&seed=1" },
+  { "name": "3-garden.jpg", "query": "?shot=garden&seed=1" },
   { "name": "4-map.jpg", "query": "?shot=map&seed=1" }
 ]
