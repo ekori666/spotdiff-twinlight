@@ -272,8 +272,9 @@ export function createRenderer(canvas) {
     text('Lantern Market', cx, cardY + 46, 40, PALETTE.accent, 'center', '900');
     text('SPOT THE DIFFERENCE · 6 SCENES · 66 DIFFERENCES', cx, cardY + 86, 13, PALETTE.text, 'center', '700');
     // world text (two lines)
-    text('The festival stalls hang twin pictures side by side,', cx, cardY + 118, 14, PALETTE.muted, 'center');
-    text('and one has been tampered with. Find every change before the lanterns burn down.', cx, cardY + 140, 14, PALETTE.muted, 'center');
+    text('The festival stalls hang twin pictures side by side,', cx, cardY + 118, 13, PALETTE.muted, 'center');
+    text('and one has been tampered with. Find every change', cx, cardY + 138, 13, PALETTE.muted, 'center');
+    text('before the lanterns burn down.', cx, cardY + 156, 13, PALETTE.muted, 'center');
     const rules = [
       'Click a difference on either panel.',
       'Wrong click: +5 seconds.',
@@ -286,7 +287,8 @@ export function createRenderer(canvas) {
       text('• ' + r, cx, ry, 13, PALETTE.text, 'center');
       ry += 22;
     }
-    text('Every difference is fair: removed, recoloured, moved, resized, flipped or added.', cx, ry + 6, 12, PALETTE.hint, 'center', '700');
+    text('Every difference is fair: removed, recoloured,', cx, ry + 6, 12, PALETTE.hint, 'center', '700');
+    text('moved, resized, flipped or added.', cx, ry + 22, 12, PALETTE.hint, 'center', '700');
     // start button
     const btnY = cardY + 312;
     roundRect(cx - 130, btnY, 260, 44, 12, 'rgba(255,209,102,0.25)', 'rgba(255,209,102,0.6)');
