@@ -5,7 +5,7 @@ export const LEVELS = [
     id: 'market', name: 'Lantern Night Market', par: 125,
     diffs: [
       { x: 600, y: 198, r: 32, type: 'recoloured' },  // lantern colour
-      { x: 200, y: 250, r: 14, type: 'recoloured' },  // status dot
+      { x: 500, y: 520, r: 24, type: 'added' },       // extra barrel
       { x: 291, y: 380, r: 24, type: 'added' },       // goods count
       { x: 285, y: 830, r: 24, type: 'added' },       // extra crate
       { x: 480, y: 161, r: 22, type: 'recoloured' },  // flag colour

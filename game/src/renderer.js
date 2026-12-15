@@ -264,16 +264,16 @@ export function createRenderer(canvas) {
     ctx.fillRect(0, HUD_H, FIELD.width, FIELD.height - HUD_H);
     // intro card
     const cardW = Math.round(FIELD.width * 0.58);
-    const cardH = 470;
+    const cardH = 560;
     const cardX = Math.round((FIELD.width - cardW) / 2);
-    const cardY = 95;
+    const cardY = 80;
     roundRect(cardX, cardY, cardW, cardH, 16, 'rgba(12,18,40,0.92)', 'rgba(255,255,255,0.2)');
     const cx = FIELD.width / 2;
     text('Lantern Market', cx, cardY + 46, 40, PALETTE.accent, 'center', '900');
     text('SPOT THE DIFFERENCE · 6 SCENES · 66 DIFFERENCES', cx, cardY + 86, 13, PALETTE.text, 'center', '700');
     // world text (two lines)
-    text('The festival stalls hang twin pictures side by side,', cx, cardY + 120, 14, PALETTE.muted, 'center');
-    text('and one has been tampered with. Find every change before the lanterns burn down.', cx, cardY + 142, 14, PALETTE.muted, 'center');
+    text('The festival stalls hang twin pictures side by side,', cx, cardY + 118, 14, PALETTE.muted, 'center');
+    text('and one has been tampered with. Find every change before the lanterns burn down.', cx, cardY + 140, 14, PALETTE.muted, 'center');
     const rules = [
       'Click a difference on either panel.',
       'Wrong click: +5 seconds.',
@@ -281,23 +281,23 @@ export function createRenderer(canvas) {
       'Quick finds build a combo.',
       '11 differences per scene, 66 in all.',
     ];
-    let ry = cardY + 180;
+    let ry = cardY + 172;
     for (const r of rules) {
       text('• ' + r, cx, ry, 13, PALETTE.text, 'center');
       ry += 22;
     }
     text('Every difference is fair: removed, recoloured, moved, resized, flipped or added.', cx, ry + 6, 12, PALETTE.hint, 'center', '700');
     // start button
-    const btnY = cardY + cardH - 60;
+    const btnY = cardY + 300;
     roundRect(cx - 130, btnY, 260, 44, 12, 'rgba(255,209,102,0.25)', 'rgba(255,209,102,0.6)');
     text('Open the night market', cx, btnY + 22, 16, PALETTE.accent, 'center', '800');
-    text('Mouse/touch · H hint · P pause · arrows+Enter keyboard · magnifier', cx, btnY + 60, 10, PALETTE.muted, 'center');
-    // level-select pills under card
+    // level-select pills below button
     const pillW = 150, pillH = 32, gap = 10;
     const pillsPerRow = 3;
     const rowW = pillsPerRow * pillW + (pillsPerRow - 1) * gap;
     const startX = (FIELD.width - rowW) / 2;
-    const pillY0 = cardY + cardH - 120;
+    const pillY0 = btnY + 60;
+    text('Mouse/touch · H hint · P pause · arrows+Enter keyboard · magnifier', cx, pillY0 + 2 * (pillH + gap) + 12, 10, PALETTE.muted, 'center');
     for (let i = 0; i < LEVELS.length; i++) {
       const col = i % pillsPerRow;
       const row = Math.floor(i / pillsPerRow);

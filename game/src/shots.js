@@ -25,7 +25,7 @@ export function stageShot(name, stateObj) {
     S.particles = [];
   } else if (name === 'market') {
     S.levelIndex = 0;
-    S.found = [0, 1, 2];
+    S.found = [0, 2, 10];
     S.time = 44;
     S.score = 980;
     S.hintsLeft = 3;
@@ -33,8 +33,8 @@ export function stageShot(name, stateObj) {
     S.screen = 'play';
     const lvl = LEVELS[0];
     S.ringEffects = S.found.map(i => ({ x: lvl.diffs[i].x, y: lvl.diffs[i].y, start: S.t - 1, combo: 1 }));
-    S.wrongX = { x: 1000, y: 200, panel: 1, born: S.t - 0.3 };
-    S.floats = [{ x: 1000, y: 156, text: '+5s', start: S.t - 0.3, color: '#ff3b4a', panel: 1 }];
+    S.wrongX = null;
+    S.floats = [];
   } else if (name === 'garden') {
     S.levelIndex = 1;
     S.found = [0, 1, 2, 3];

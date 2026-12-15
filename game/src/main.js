@@ -59,8 +59,8 @@ function guessAt(x, y, panel) {
 
 function handleTitleClick(x, y) {
   const cx = FIELD.width / 2;
-  const cardY = 95, cardH = 470;
-  const btnY = cardY + cardH - 60;
+  const cardY = 80, cardH = 560;
+  const btnY = cardY + 300;
   if (x >= cx - 130 && x <= cx + 130 && y >= btnY && y <= btnY + 44) {
     state.levelIndex = 0; resetLevel(); state.screen = 'play'; startLevel(0);
     return;
@@ -68,7 +68,7 @@ function handleTitleClick(x, y) {
   const pillW = 150, pillH = 32, gap = 10, pillsPerRow = 3;
   const rowW = pillsPerRow * pillW + (pillsPerRow - 1) * gap;
   const startX = (FIELD.width - rowW) / 2;
-  const pillY0 = cardY + cardH - 120;
+  const pillY0 = btnY + 60;
   for (let i = 0; i < LEVELS.length; i++) {
     const col = i % pillsPerRow;
     const row = Math.floor(i / pillsPerRow);

@@ -629,7 +629,7 @@ function drawMarket(ctx, changed, t) {
   for (let i = 0; i < 5; i++) { const cx = 120 + i * 230; ctx.fillStyle = '#6b4a2a'; circle(ctx, cx, 560, 18, '#6b4a2a'); ctx.fillStyle = '#8b6a4a'; circle(ctx, cx, 554, 12, '#8b6a4a'); }
   // extra diffs
   if (!changed) { ctx.fillStyle = '#fff'; rr(ctx, 300, 140, 40, 30, 4, '#fff'); text(ctx, 'SALE', 320, 155, 11, '#333', 'center', '800'); }
-  ctx.fillStyle = changed ? '#7dd3fc' : '#e05a4a'; circle(ctx, 200, 250, 6, changed ? '#7dd3fc' : '#e05a4a');
+  if (changed) { ctx.fillStyle = '#6b4a2a'; circle(ctx, 500, 520, 20, '#6b4a2a'); ctx.fillStyle = '#8b6a4a'; circle(ctx, 500, 514, 14, '#8b6a4a'); }
   const crateX = changed ? 920 : 880; ctx.fillStyle = '#8b6a4a'; rr(ctx, crateX, 285, 40, 30, 4, '#8b6a4a'); ctx.fillStyle = '#6b4a2a'; ctx.fillRect(crateX, 285, 40, 6);
   const barrelR = changed ? 26 : 18; ctx.fillStyle = '#6b4a2a'; circle(ctx, 1100, 500, barrelR, '#6b4a2a'); ctx.fillStyle = '#8b6a4a'; circle(ctx, 1100, 495, barrelR - 6, '#8b6a4a');
   if (changed) { drawLantern(ctx, 350, 595, '#7dd3fc', true, t); }
