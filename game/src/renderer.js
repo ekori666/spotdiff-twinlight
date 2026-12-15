@@ -263,11 +263,11 @@ export function createRenderer(canvas) {
     ctx.fillStyle = 'rgba(10,14,30,0.5)';
     ctx.fillRect(0, HUD_H, FIELD.width, FIELD.height - HUD_H);
     // intro card
-    const cardW = Math.round(FIELD.width * 0.58);
+    const cardW = 600;
     const cardH = 470;
     const cardX = Math.round((FIELD.width - cardW) / 2);
-    const cardY = 150;
-    roundRect(cardX, cardY, cardW, cardH, 16, 'rgba(12,18,40,0.72)', 'rgba(255,255,255,0.25)');
+    const cardY = 160;
+    roundRect(cardX, cardY, cardW, cardH, 16, 'rgba(20,14,30,0.62)', 'rgba(255,255,255,0.28)');
     const cx = FIELD.width / 2;
     text('Lantern Market', cx, cardY + 46, 40, PALETTE.accent, 'center', '900');
     text('SPOT THE DIFFERENCE · 6 SCENES · 66 DIFFERENCES', cx, cardY + 86, 13, PALETTE.text, 'center', '700');
