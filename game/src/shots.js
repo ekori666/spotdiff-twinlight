@@ -37,7 +37,7 @@ export function stageShot(name, stateObj) {
     S.floats = [];
   } else if (name === 'garden') {
     S.levelIndex = 1;
-    S.found = [0, 1, 2, 3];
+    S.found = [3, 8, 9];
     S.time = 58;
     S.score = 1560;
     S.hintsLeft = 2;

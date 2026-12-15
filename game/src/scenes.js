@@ -993,9 +993,51 @@ export const SCENE_DRAW = {
   aquarium: drawAquarium,
 };
 
+function decorateScene(ctx, sceneId, t) {
+  // warm glow overlay
+  const g = ctx.createRadialGradient(FIELD.width/2, FIELD.height*0.45, 40, FIELD.width/2, FIELD.height*0.45, FIELD.width*0.85);
+  g.addColorStop(0, 'rgba(255,180,90,0.16)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, -320, FIELD.width, FIELD.height + 640);
+  // hanging lantern string across top
+  ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(0, 135); ctx.lineTo(FIELD.width, 135); ctx.stroke();
+  for (let i = 0; i < 18; i++) {
+    const x = 40 + i * 70 + Math.sin(t*0.4+i)*2;
+    const y = 135 + Math.sin(t*0.6+i*0.5)*3;
+    ctx.strokeStyle = '#3a2a1a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, 135); ctx.lineTo(x, y+8); ctx.stroke();
+    ctx.fillStyle = i%2 ? '#ffd166' : '#ff9a6a'; circle(ctx, x, y+8, 6, i%2 ? '#ffd166' : '#ff9a6a');
+    ctx.fillStyle = i%2 ? 'rgba(255,209,102,0.3)' : 'rgba(255,154,106,0.3)'; circle(ctx, x, y+8, 13, i%2 ? 'rgba(255,209,102,0.3)' : 'rgba(255,154,106,0.3)');
+  }
+  // bottom crowd silhouettes
+  const clothes = ['#e05a4a','#4a6fa5','#f2c94c','#6ee7a8','#a86ae8','#ff9a6a','#fff','#333'];
+  for (let i = 0; i < 22; i++) {
+    const x = 20 + i * 58 + (i%3)*7;
+    const y = 690 + (i%4)*6;
+    const c = clothes[i % clothes.length];
+    ctx.fillStyle = c;
+    circle(ctx, x, y-26, 9, c);
+    ctx.fillStyle = c;
+    rr(ctx, x-8, y-18, 16, 26, 4, c);
+    // legs
+    ctx.fillStyle = '#2a2a3a'; ctx.fillRect(x-6, y+8, 5, 14); ctx.fillRect(x+1, y+8, 5, 14);
+    // hat/bag
+    if (i % 3 === 0) { ctx.fillStyle = '#333'; circle(ctx, x, y-30, 7, '#333'); }
+    if (i % 4 === 0) { ctx.fillStyle = '#6b4a2a'; rr(ctx, x+8, y-14, 12, 16, 3, '#6b4a2a'); }
+  }
+  // ground light pools
+  ctx.fillStyle = 'rgba(255,209,102,0.10)';
+  for (let i = 0; i < 6; i++) {
+    const x = 120 + i*200; const y = 640;
+    const gg = ctx.createRadialGradient(x, y, 0, x, y, 90);
+    gg.addColorStop(0, 'rgba(255,209,102,0.18)'); gg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gg; ctx.fillRect(x-90, y-90, 180, 180);
+  }
+}
 export function drawScene(ctx, sceneId, changed, t) {
   const fn = SCENE_DRAW[sceneId];
   if (fn) fn(ctx, changed, t);
   drawTopBand(ctx, sceneId, t);
   drawBottomBand(ctx, sceneId, changed, t);
+  decorateScene(ctx, sceneId, t);
 }
