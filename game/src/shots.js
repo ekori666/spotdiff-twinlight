@@ -21,7 +21,7 @@ export function stageShot(name, stateObj) {
     S.screen = 'play';
     const lvl = LEVELS[0];
     S.ringEffects = S.found.map(i => ({ x: lvl.diffs[i].x, y: lvl.diffs[i].y, start: S.t - 1, combo: 1 }));
-    S.floats = [{ x: lvl.diffs[2].x, y: lvl.diffs[2].y - 20, text: '+350', start: S.t - 0.5, color: '#6ee7a8' }];
+    S.floats = [{ x: 600, y: 80, text: '+350', start: S.t - 0.5, color: '#6ee7a8' }];
     S.particles = [];
   } else if (name === 'kitchen') {
     S.levelIndex = 1;
@@ -33,8 +33,8 @@ export function stageShot(name, stateObj) {
     S.screen = 'play';
     const lvl = LEVELS[1];
     S.ringEffects = S.found.map(i => ({ x: lvl.diffs[i].x, y: lvl.diffs[i].y, start: S.t - 1, combo: 1 }));
-    S.lens = true;
-    S.lensPos = { x: 1020, y: 160, panel: 1 };
+    S.lens = false;
+    S.hintPulse = { diffIndex: 6, until: S.t + 10 };
   } else if (name === 'market') {
     S.levelIndex = 3;
     S.found = [0, 1];
@@ -45,8 +45,8 @@ export function stageShot(name, stateObj) {
     S.screen = 'play';
     const lvl = LEVELS[3];
     S.ringEffects = S.found.map(i => ({ x: lvl.diffs[i].x, y: lvl.diffs[i].y, start: S.t - 1, combo: 1 }));
-    S.wrongX = { x: 620, y: 300, panel: 1, born: S.t - 0.3 };
-    S.floats = [{ x: 620, y: 285, text: '-5s', start: S.t - 0.3, color: '#ff6b7a' }];
+    S.wrongX = { x: 900, y: 420, panel: 1, born: S.t - 0.3 };
+    S.floats = [{ x: 900, y: 405, text: '-5s', start: S.t - 0.3, color: '#ff6b7a', panel: 1 }];
   } else if (name === 'map') {
     S.screen = 'map';
     S.unlocked = 6;

@@ -26,9 +26,11 @@ export function createRenderer(canvas) {
     const p = PANELS;
     const px = panelIndex === 0 ? p.leftX : p.rightX;
     const py = p.top;
-    const scaleX = p.width / FIELD.width;
-    const scaleY = p.height / FIELD.height;
-    return { px, py, scaleX, scaleY, ox: px, oy: py, w: p.width, h: p.height };
+    // Uniform scale: fit panel width so scene elements and rings stay circular.
+    const scale = p.width / FIELD.width;
+    // Vertical offset centres the 720-tall field inside the (taller) panel.
+    const oy = Math.round(py + (p.height - FIELD.height * scale) / 2);
+    return { px, py, scaleX: scale, scaleY: scale, ox: px, oy, w: p.width, h: p.height, scale };
   }
   window.__panelTransform = panelTransform;
 
@@ -64,10 +66,7 @@ export function createRenderer(canvas) {
     ctx.clip();
     ctx.translate(tr.ox, tr.oy);
     ctx.scale(tr.scaleX, tr.scaleY);
-    // clip to field
-    ctx.beginPath();
-    ctx.rect(0, 0, FIELD.width, FIELD.height);
-    ctx.clip();
+    // No inner field clip: backgrounds extend vertically to fill the panel.
     const fn = SCENE_DRAW[level.id];
     if (fn) fn(ctx, changed, t);
 
@@ -161,10 +160,11 @@ export function createRenderer(canvas) {
 
     // floating texts
     for (const f of state.floats) {
+      if (f.panel !== undefined && f.panel !== panelIndex) continue;
       const age = t - f.start;
       if (age < 0 || age > 1.2) continue;
       ctx.globalAlpha = 1 - age / 1.2;
-      ctx.font = `900 26px ${FONT}`;
+      ctx.font = `900 32px ${FONT}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineWidth = 4;
@@ -189,10 +189,10 @@ export function createRenderer(canvas) {
       const sy = (lp.y - tr2.oy) / tr2.scaleY;
       ctx.save();
       ctx.beginPath();
-      ctx.arc(lp.x, lp.y, 75, 0, Math.PI * 2);
+      ctx.arc(lp.x, lp.y, 60, 0, Math.PI * 2);
       ctx.clip();
       ctx.translate(lp.x, lp.y);
-      ctx.scale(2.4, 2.4);
+      ctx.scale(2.0, 2.0);
       ctx.translate(-sx, -sy);
       ctx.beginPath();
       ctx.rect(-FIELD.width, -FIELD.height, FIELD.width * 3, FIELD.height * 3);
@@ -204,7 +204,7 @@ export function createRenderer(canvas) {
       ctx.strokeStyle = 'rgba(255,255,255,0.9)';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(lp.x, lp.y, 75, 0, Math.PI * 2);
+      ctx.arc(lp.x, lp.y, 60, 0, Math.PI * 2);
       ctx.stroke();
     }
   }

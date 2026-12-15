@@ -100,18 +100,18 @@ function drawLantern(ctx, x, y, color, lit, t) {
 
 // ---------- scene: garden ----------
 function drawGarden(ctx, changed, t) {
-  // sky
-  ctx.fillStyle = grad(ctx, 0, 0, 0, 360, [[0, '#6fb8ff'], [0.6, '#a8d8ff'], [1, '#d8eeff']]);
-  ctx.fillRect(0, 0, FIELD.width, 360);
+  // sky (extended to top)
+  ctx.fillStyle = grad(ctx, 0, -320, 0, 360, [[0, '#6fb8ff'], [0.6, '#a8d8ff'], [1, '#d8eeff']]);
+  ctx.fillRect(0, -320, FIELD.width, 680);
   // sun
   ctx.fillStyle = 'rgba(255,220,120,0.5)';
   circle(ctx, 1180, 80, 50, 'rgba(255,220,120,0.5)');
   ctx.fillStyle = '#ffd166';
   circle(ctx, 1180, 80, 34, '#ffd166');
-  // clouds
-  for (let i = 0; i < 5; i++) {
-    const cx = 120 + i * 250 + Math.sin(t * 0.1 + i) * 10;
-    const cy = 60 + (i % 3) * 30;
+  // clouds (extended to top)
+  for (let i = 0; i < 8; i++) {
+    const cx = 80 + i * 160 + Math.sin(t * 0.1 + i) * 10;
+    const cy = -120 + (i % 4) * 90 + Math.cos(t * 0.12 + i) * 8;
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     circle(ctx, cx, cy, 26, 'rgba(255,255,255,0.85)');
     circle(ctx, cx + 28, cy - 8, 32, 'rgba(255,255,255,0.85)');
@@ -119,13 +119,13 @@ function drawGarden(ctx, changed, t) {
     ctx.fillStyle = 'rgba(255,255,255,0.5)';
     circle(ctx, cx + 14, cy + 18, 18, 'rgba(255,255,255,0.5)');
   }
-  // ground/terrace
+  // ground/terrace (extended to bottom)
   ctx.fillStyle = '#5e8050';
-  ctx.fillRect(0, 360, FIELD.width, 360);
+  ctx.fillRect(0, 360, FIELD.width, FIELD.height + 320);
   // grass texture
   ctx.fillStyle = '#6b8e5a';
-  for (let i = 0; i < 120; i++) {
-    ctx.fillRect((i * 71) % FIELD.width, 360 + (i * 37) % 360, 2, 6);
+  for (let i = 0; i < 180; i++) {
+    ctx.fillRect((i * 71) % FIELD.width, 360 + (i * 37) % (FIELD.height + 280), 2, 6);
   }
   ctx.fillStyle = '#8fae7a';
   ctx.fillRect(0, 360, FIELD.width, 24);
@@ -134,8 +134,8 @@ function drawGarden(ctx, changed, t) {
   ctx.beginPath();
   ctx.moveTo(520, 360);
   ctx.lineTo(760, 360);
-  ctx.lineTo(820, 720);
-  ctx.lineTo(460, 720);
+  ctx.lineTo(820, 720 + 320);
+  ctx.lineTo(460, 720 + 320);
   ctx.closePath(); ctx.fill();
   ctx.fillStyle = 'rgba(0,0,0,0.08)';
   for (let i = 0; i < 12; i++) ctx.fillRect(500 + i * 26, 380 + i * 28, 30, 4);
@@ -182,6 +182,28 @@ function drawGarden(ctx, changed, t) {
       circle(ctx, fx + 8 + j * 14, fy + 4, 5, fcols[j]);
     }
   }
+  // stepping stones on path
+  ctx.fillStyle = '#b8a88a';
+  for (let i = 0; i < 9; i++) {
+    const sx = 640 + (i % 3 - 1) * 40;
+    const sy = 380 + i * 36;
+    circle(ctx, sx, sy, 16 + (i % 2) * 4, '#b8a88a');
+    ctx.fillStyle = '#9a8a6a';
+    circle(ctx, sx - 4, sy - 3, 6, '#9a8a6a');
+    ctx.fillStyle = '#b8a88a';
+  }
+  // extra bushes along bottom
+  for (let i = 0; i < 10; i++) {
+    const bx = 30 + i * 125;
+    const by = 690;
+    ctx.fillStyle = '#2d7a3e';
+    circle(ctx, bx, by, 22, '#2d7a3e');
+    circle(ctx, bx + 16, by - 8, 16, '#3fa34d');
+    circle(ctx, bx - 14, by - 6, 14, '#3fa34d');
+  }
+  // fence detail (vertical slats already; add top rail)
+  ctx.fillStyle = '#5a3a1a';
+  ctx.fillRect(0, 296, FIELD.width, 6);
   // awning (diff 0 colour)
   const awningColor = '#e05a4a';
   ctx.fillStyle = awningColor;
@@ -211,14 +233,20 @@ function drawGarden(ctx, changed, t) {
     ctx.fillRect(wx + 70, 210, 8, 90);
     ctx.fillStyle = '#a8d8ff';
   }
-  // window (side)
-  ctx.fillStyle = '#a8d8ff';
-  ctx.fillRect(520, 150, 140, 120);
-  rr(ctx, 520, 150, 140, 120, 6, null, '#5a4a3a');
-  // cross bars
-  ctx.strokeStyle = '#5a4a3a'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(590, 150); ctx.lineTo(590, 270); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(520, 210); ctx.lineTo(660, 210); ctx.stroke();
+  // trellis attached to ground (replaces floating window)
+  ctx.fillStyle = '#6b4a2a';
+  ctx.fillRect(520, 290, 12, 100);
+  ctx.fillRect(650, 290, 12, 100);
+  ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 3;
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath(); ctx.moveTo(520, 300 + i * 16); ctx.lineTo(662, 300 + i * 16); ctx.stroke();
+  }
+  for (let i = 0; i < 8; i++) {
+    ctx.beginPath(); ctx.moveTo(532 + i * 16, 290); ctx.lineTo(532 + i * 16, 390); ctx.stroke();
+  }
+  // vines
+  ctx.fillStyle = '#3fa34d';
+  for (let i = 0; i < 5; i++) circle(ctx, 540 + i * 28, 300 + (i % 3) * 20, 10, '#3fa34d');
   // door
   ctx.fillStyle = '#6b4a2a';
   rr(ctx, 560, 290, 80, 100, 6, '#6b4a2a');
@@ -258,20 +286,20 @@ function drawGarden(ctx, changed, t) {
   ctx.beginPath(); ctx.moveTo(520, 380); ctx.lineTo(540, 350); ctx.lineTo(560, 380); ctx.stroke();
   ctx.fillStyle = '#e05a4a';
   ctx.fillRect(535, 345, 30, 8);
-  // parasols over tables
+  // parasols over tables (bigger)
   for (let i = 0; i < 3; i++) {
     const px = 810 + i * 150;
-    ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(px, 420); ctx.lineTo(px, 370); ctx.stroke();
+    ctx.strokeStyle = '#6b4a2a'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(px, 430); ctx.lineTo(px, 370); ctx.stroke();
     ctx.fillStyle = i % 2 ? '#4a6fa5' : '#e05a4a';
     ctx.beginPath();
-    ctx.moveTo(px - 60, 370); ctx.quadraticCurveTo(px, 330, px + 60, 370); ctx.closePath(); ctx.fill();
+    ctx.moveTo(px - 75, 370); ctx.quadraticCurveTo(px, 320, px + 75, 370); ctx.closePath(); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,0.2)';
-    for (let k = 0; k < 3; k++) ctx.fillRect(px - 40 + k * 28, 350, 14, 20);
+    for (let k = 0; k < 4; k++) ctx.fillRect(px - 55 + k * 28, 345, 16, 24);
   }
   // tables (diff: changed has one fewer table)
   const tables = changed ? 2 : 3;
-  for (let i = 0; i < tables; i++) drawTable(ctx, 760 + i * 150, 420, 110);
+  for (let i = 0; i < tables; i++) drawTable(ctx, 750 + i * 150, 415, 130);
   // chairs
   for (let i = 0; i < tables; i++) {
     drawChair(ctx, 775 + i * 150, 405, '#4a6fa5');
@@ -281,15 +309,37 @@ function drawGarden(ctx, changed, t) {
   drawPlant(ctx, 700, 400, 70, '#3fa34d');
   drawPlant(ctx, changed ? 920 : 880, 395, 60, '#2d8a3c');
   drawPlant(ctx, 1080, 410, 80, '#4bb05a');
-  // cat (diff colour)
+  // cat (diff colour) - sitting silhouette with ears, tail
   const catColor = changed ? '#9aa0a6' : '#e08a3c';
   ctx.fillStyle = catColor;
-  rr(ctx, 980, 470, 46, 28, 8, catColor);
-  circle(ctx, 1018, 460, 12, catColor);
+  // body
+  ctx.beginPath();
+  ctx.ellipse(995, 485, 26, 18, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // head
+  circle(ctx, 1025, 468, 14, catColor);
   // ears
+  ctx.beginPath(); ctx.moveTo(1013, 458); ctx.lineTo(1018, 442); ctx.lineTo(1026, 458); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(1024, 458); ctx.lineTo(1030, 442); ctx.lineTo(1036, 458); ctx.fill();
+  // inner ears
+  ctx.fillStyle = changed ? '#c0c0c0' : '#f2a06a';
+  ctx.beginPath(); ctx.moveTo(1016, 456); ctx.lineTo(1019, 446); ctx.lineTo(1023, 456); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(1027, 456); ctx.lineTo(1030, 446); ctx.lineTo(1033, 456); ctx.fill();
   ctx.fillStyle = catColor;
-  ctx.beginPath(); ctx.moveTo(1008, 452); ctx.lineTo(1014, 438); ctx.lineTo(1020, 452); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(1022, 452); ctx.lineTo(1028, 438); ctx.lineTo(1034, 452); ctx.fill();
+  // legs
+  ctx.fillRect(978, 495, 6, 14);
+  ctx.fillRect(1000, 495, 6, 14);
+  // tail curling up
+  ctx.strokeStyle = catColor; ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(970, 485);
+  ctx.quadraticCurveTo(955, 470, 960, 450);
+  ctx.quadraticCurveTo(965, 435, 980, 440);
+  ctx.stroke();
+  // eyes
+  ctx.fillStyle = '#1a1a1a';
+  circle(ctx, 1020, 466, 2, '#1a1a1a');
+  circle(ctx, 1030, 466, 2, '#1a1a1a');
   // bird on roof (diff: present only original)
   if (!changed) {
     ctx.fillStyle = '#2b2b2b';
@@ -330,29 +380,29 @@ function drawGarden(ctx, changed, t) {
 
 // ---------- scene: kitchen ----------
 function drawKitchen(ctx, changed, t) {
-  // wall with tiles
-  ctx.fillStyle = grad(ctx, 0, 0, 0, 300, [[0, '#f7e9d3'], [1, '#e8d4b0']]);
-  ctx.fillRect(0, 0, FIELD.width, 320);
+  // wall with tiles (extended to top)
+  ctx.fillStyle = grad(ctx, 0, -320, 0, 320, [[0, '#f7e9d3'], [1, '#e8d4b0']]);
+  ctx.fillRect(0, -320, FIELD.width, 640);
   // tile pattern
   ctx.strokeStyle = 'rgba(0,0,0,0.06)';
   ctx.lineWidth = 1;
-  for (let y = 0; y < 320; y += 40) {
+  for (let y = -320; y < 320; y += 40) {
     ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(FIELD.width, y); ctx.stroke();
   }
   for (let x = 0; x < FIELD.width; x += 40) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 320); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, -320); ctx.lineTo(x, 320); ctx.stroke();
   }
   // wainscot
   ctx.fillStyle = '#d9c9a8';
   ctx.fillRect(0, 280, FIELD.width, 40);
-  // floor
+  // floor (extended to bottom)
   ctx.fillStyle = '#c9a87a';
-  ctx.fillRect(0, 320, FIELD.width, 400);
+  ctx.fillRect(0, 320, FIELD.width, FIELD.height + 320);
   ctx.fillStyle = '#b8986a';
   for (let i = 0; i < 10; i++) {
-    ctx.fillRect(i * 128, 320, 2, 400);
+    ctx.fillRect(i * 128, 320, 2, FIELD.height + 320);
   }
-  for (let j = 0; j < 5; j++) {
+  for (let j = 0; j < 8; j++) {
     ctx.fillRect(0, 320 + j * 80, FIELD.width, 2);
   }
   // baseboard
@@ -450,19 +500,35 @@ function drawKitchen(ctx, changed, t) {
     ctx.fillStyle = '#888';
     circle(ctx, 120 + i * 50, 300, 6, '#888');
   }
-  // kitchen table + chairs
+  // kitchen table + chairs (bigger)
   ctx.fillStyle = '#d9a066';
-  rr(ctx, 460, 470, 260, 16, 6, '#d9a066');
+  rr(ctx, 440, 460, 320, 20, 8, '#d9a066');
   ctx.fillStyle = '#a06a3a';
-  ctx.fillRect(470, 486, 8, 60);
-  ctx.fillRect(700, 486, 8, 60);
-  // chairs
-  for (let i = 0; i < 2; i++) {
+  ctx.fillRect(455, 480, 10, 70);
+  ctx.fillRect(735, 480, 10, 70);
+  // chairs (4)
+  for (let i = 0; i < 4; i++) {
     ctx.fillStyle = '#6b4a8a';
-    rr(ctx, 480 + i * 180, 440, 30, 12, 4, '#6b4a8a');
-    ctx.fillRect(480 + i * 180, 420, 4, 20);
-    ctx.fillRect(506 + i * 180, 420, 4, 20);
+    rr(ctx, 450 + i * 78, 430, 34, 14, 4, '#6b4a8a');
+    ctx.fillRect(450 + i * 78, 410, 4, 20);
+    ctx.fillRect(480 + i * 78, 410, 4, 20);
   }
+  // lower cabinets/counter along wall
+  ctx.fillStyle = '#8b6a4a';
+  ctx.fillRect(460, 500, 260, 30);
+  ctx.fillStyle = '#6b4a2a';
+  for (let i = 0; i < 4; i++) {
+    ctx.fillRect(470 + i * 62, 505, 52, 20);
+    ctx.fillStyle = '#ffd166';
+    circle(ctx, 496 + i * 62, 515, 3, '#ffd166');
+    ctx.fillStyle = '#6b4a2a';
+  }
+  // stool
+  ctx.fillStyle = '#a06a3a';
+  ctx.beginPath(); ctx.ellipse(860, 520, 22, 10, 0, Math.PI * 2, 0); ctx.fill();
+  ctx.fillStyle = '#6b4a2a';
+  ctx.fillRect(848, 520, 4, 40);
+  ctx.fillRect(870, 520, 4, 40);
   // plant on counter
   drawPlant(ctx, 820, 380, 50, '#3fa34d');
   // steam (identical)
@@ -486,9 +552,9 @@ function drawKitchen(ctx, changed, t) {
 
 // ---------- scene: beach ----------
 function drawBeach(ctx, changed, t) {
-  // sky
-  ctx.fillStyle = grad(ctx, 0, 0, 0, 300, [[0, '#5bb8ff'], [1, '#bfe3ff']]);
-  ctx.fillRect(0, 0, FIELD.width, 320);
+  // sky (extended to top)
+  ctx.fillStyle = grad(ctx, 0, -320, 0, 320, [[0, '#5bb8ff'], [1, '#bfe3ff']]);
+  ctx.fillRect(0, -320, FIELD.width, 640);
   // sun
   circle(ctx, 1080, 90, 46, '#ffd166');
   ctx.fillStyle = 'rgba(255,209,102,0.3)';
@@ -507,18 +573,18 @@ function drawBeach(ctx, changed, t) {
     }
     ctx.stroke();
   }
-  // clouds
+  // clouds (extended to top)
   ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  for (let i = 0; i < 6; i++) {
-    const cx = 80 + i * 210;
-    const cy = 50 + (i % 3) * 40;
+  for (let i = 0; i < 9; i++) {
+    const cx = 60 + i * 140;
+    const cy = -120 + (i % 4) * 80;
     circle(ctx, cx, cy, 22, 'rgba(255,255,255,0.7)');
     circle(ctx, cx + 26, cy - 6, 28, 'rgba(255,255,255,0.7)');
     circle(ctx, cx + 56, cy, 22, 'rgba(255,255,255,0.7)');
   }
-  // sand
+  // sand (extended to bottom)
   ctx.fillStyle = '#f2d39a';
-  ctx.fillRect(0, 470, FIELD.width, 250);
+  ctx.fillRect(0, 470, FIELD.width, FIELD.height + 320);
   // sand ripples
   ctx.fillStyle = '#e6c486';
   for (let i = 0; i < 60; i++) ctx.fillRect((i * 97) % FIELD.width, 480 + (i * 31) % 200, 40, 2);
@@ -645,9 +711,9 @@ function drawBeach(ctx, changed, t) {
 
 // ---------- scene: market ----------
 function drawMarket(ctx, changed, t) {
-  // night sky but bright with lanterns
-  ctx.fillStyle = grad(ctx, 0, 0, 0, 260, [[0, '#1a2a5a'], [0.5, '#2a3a6a'], [1, '#3a4a7a']]);
-  ctx.fillRect(0, 0, FIELD.width, 260);
+  // night sky (extended to top)
+  ctx.fillStyle = grad(ctx, 0, -320, 0, 260, [[0, '#1a2a5a'], [0.5, '#2a3a6a'], [1, '#3a4a7a']]);
+  ctx.fillRect(0, -320, FIELD.width, 580);
   // stars
   ctx.fillStyle = 'rgba(255,255,255,0.8)';
   for (let i = 0; i < 40; i++) {
@@ -658,9 +724,9 @@ function drawMarket(ctx, changed, t) {
   circle(ctx, moonX, 80, 40, '#f2f2c0');
   ctx.fillStyle = '#1a2a4a';
   circle(ctx, moonX + 8, 72, 32, '#1a2a4a');
-  // ground/street
+  // ground/street (extended to bottom)
   ctx.fillStyle = '#3a3040';
-  ctx.fillRect(0, 260, FIELD.width, 460);
+  ctx.fillRect(0, 260, FIELD.width, FIELD.height + 320);
   // street reflections
   ctx.fillStyle = 'rgba(255,209,102,0.12)';
   for (let i = 0; i < 6; i++) {
@@ -707,22 +773,26 @@ function drawMarket(ctx, changed, t) {
     ctx.fillStyle = '#8b6a4a';
     ctx.fillRect(sx + 10, 300, sw - 20, 6);
     ctx.fillRect(sx + 10, 340, sw - 20, 6);
-    // goods (5 each; one extra in original at first stall)
-    const goods = 5;
-    const gcols = ['#e05a4a', '#f2c94c', '#6ee7a8', '#7dd3fc'];
+    // goods (varied per stall; one extra in original at first stall)
+    const goodsCounts = [5, 4, 6, 5];
+    const goods = goodsCounts[i];
+    const gcols = ['#e05a4a', '#f2c94c', '#6ee7a8', '#7dd3fc', '#a86ae8', '#ff9a6a'];
     for (let g = 0; g < goods; g++) {
-      ctx.fillStyle = gcols[g % 4];
-      rr(ctx, sx + 16 + g * 40, 360, 28, 34, 4, gcols[g % 4]);
+      ctx.fillStyle = gcols[(i + g) % gcols.length];
+      rr(ctx, sx + 12 + g * 36, 355 + (g % 2) * 6, 30, 36, 4, gcols[(i + g) % gcols.length]);
       ctx.fillStyle = 'rgba(255,255,255,0.3)';
-      ctx.fillRect(sx + 18 + g * 40, 362, 6, 30);
+      ctx.fillRect(sx + 14 + g * 36, 357 + (g % 2) * 6, 6, 32);
     }
     if (!changed && i === 0) {
       ctx.fillStyle = '#a86ae8';
-      rr(ctx, sx + 16 + 5 * 40, 360, 28, 34, 4, '#a86ae8');
+      rr(ctx, sx + 12 + goods * 36, 355, 30, 36, 4, '#a86ae8');
     }
-    // hanging sign
+    // hanging sign with label
     ctx.fillStyle = '#fff';
     rr(ctx, sx + sw / 2 - 40, 210, 80, 26, 6, '#fff');
+    const labels = ['NOODLES', 'TEA', 'TOYS', 'FRUIT'];
+    ctx.fillStyle = '#333';
+    text(ctx, labels[i], sx + sw / 2, 223, 11, '#333', 'center', '800');
   }
   // lanterns (diff colour one)
   for (let i = 0; i < 6; i++) {
@@ -737,18 +807,25 @@ function drawMarket(ctx, changed, t) {
     const letter = (changed && i === 1) ? 'B' : 'A';
     text(ctx, `Stall ${letter}${i + 1}`, 150 + i * 300, 292, 16, '#333', 'center');
   }
-  // crowd silhouettes (diff count)
+  // crowd silhouettes (diff count) varied
   const crowd = changed ? 9 : 10;
   for (let i = 0; i < crowd; i++) {
     const cx = 60 + i * 120 + (i % 3) * 10;
     const cy = 520 + (i % 4) * 20;
-    ctx.fillStyle = 'rgba(20,20,30,0.85)';
+    const tint = ['#2a2a3a', '#3a2a3a', '#2a3a2a', '#3a3a2a'][i % 4];
+    ctx.fillStyle = tint;
     // head
-    circle(ctx, cx, cy - 30, 10, 'rgba(20,20,30,0.85)');
-    // body
-    ctx.fillRect(cx - 12, cy - 20, 24, 40);
-    ctx.fillRect(cx - 16, cy - 10, 6, 30);
-    ctx.fillRect(cx + 10, cy - 10, 6, 30);
+    circle(ctx, cx, cy - 32 - (i % 3) * 2, 9 + (i % 2) * 2, tint);
+    // shoulders/body
+    ctx.beginPath();
+    ctx.moveTo(cx - 14 - (i % 2) * 3, cy - 20);
+    ctx.lineTo(cx + 14 + (i % 2) * 3, cy - 20);
+    ctx.lineTo(cx + 10, cy + 22);
+    ctx.lineTo(cx - 10, cy + 22);
+    ctx.closePath(); ctx.fill();
+    // arms
+    ctx.fillRect(cx - 18, cy - 12, 6, 26);
+    ctx.fillRect(cx + 12, cy - 12, 6, 26);
   }
   // hanging flags (diff colour)
   for (let i = 0; i < 10; i++) {
@@ -782,12 +859,12 @@ function drawMarket(ctx, changed, t) {
 
 // ---------- scene: library ----------
 function drawLibrary(ctx, changed, t) {
-  // wall
-  ctx.fillStyle = grad(ctx, 0, 0, 0, 260, [[0, '#d8c8a8'], [1, '#b8a888']]);
-  ctx.fillRect(0, 0, FIELD.width, 300);
-  // floor
+  // wall (extended to top)
+  ctx.fillStyle = grad(ctx, 0, 0, 0, 300, [[0, '#d8c8a8'], [1, '#b8a888']]);
+  ctx.fillRect(0, -320, FIELD.width, 620);
+  // floor (extended to bottom)
   ctx.fillStyle = '#6b4a2a';
-  ctx.fillRect(0, 300, FIELD.width, 420);
+  ctx.fillRect(0, 300, FIELD.width, FIELD.height + 320);
   ctx.fillStyle = '#7a5a3a';
   for (let i = 0; i < 10; i++) ctx.fillRect(i * 128, 300, 2, 420);
   // bookshelves (back)
@@ -881,12 +958,12 @@ function drawLibrary(ctx, changed, t) {
 
 // ---------- scene: aquarium ----------
 function drawAquarium(ctx, changed, t) {
-  // wall
+  // wall (extended to top)
   ctx.fillStyle = grad(ctx, 0, 0, 0, 180, [[0, '#0a2a4a'], [1, '#1a3a5a']]);
-  ctx.fillRect(0, 0, FIELD.width, 180);
-  // tanks background
+  ctx.fillRect(0, -320, FIELD.width, 500);
+  // tanks background (extended to bottom)
   ctx.fillStyle = '#0d4a6a';
-  ctx.fillRect(0, 180, FIELD.width, 540);
+  ctx.fillRect(0, 180, FIELD.width, FIELD.height + 320);
   // big tank glass
   ctx.fillStyle = 'rgba(120,200,230,0.25)';
   rr(ctx, 60, 200, 520, 420, 16, 'rgba(120,200,230,0.25)');
