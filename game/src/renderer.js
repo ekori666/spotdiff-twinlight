@@ -264,9 +264,9 @@ export function createRenderer(canvas) {
     ctx.fillRect(0, HUD_H, FIELD.width, FIELD.height - HUD_H);
     // intro card
     const cardW = Math.round(FIELD.width * 0.58);
-    const cardH = 560;
+    const cardH = 520;
     const cardX = Math.round((FIELD.width - cardW) / 2);
-    const cardY = 80;
+    const cardY = 110;
     roundRect(cardX, cardY, cardW, cardH, 16, 'rgba(12,18,40,0.92)', 'rgba(255,255,255,0.2)');
     const cx = FIELD.width / 2;
     text('Lantern Market', cx, cardY + 46, 40, PALETTE.accent, 'center', '900');
@@ -288,7 +288,7 @@ export function createRenderer(canvas) {
     }
     text('Every difference is fair: removed, recoloured, moved, resized, flipped or added.', cx, ry + 6, 12, PALETTE.hint, 'center', '700');
     // start button
-    const btnY = cardY + 300;
+    const btnY = cardY + 290;
     roundRect(cx - 130, btnY, 260, 44, 12, 'rgba(255,209,102,0.25)', 'rgba(255,209,102,0.6)');
     text('Open the night market', cx, btnY + 22, 16, PALETTE.accent, 'center', '800');
     // level-select pills below button

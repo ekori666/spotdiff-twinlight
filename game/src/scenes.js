@@ -634,9 +634,7 @@ function drawMarket(ctx, changed, t) {
   const barrelR = changed ? 26 : 18; ctx.fillStyle = '#6b4a2a'; circle(ctx, 1100, 500, barrelR, '#6b4a2a'); ctx.fillStyle = '#8b6a4a'; circle(ctx, 1100, 495, barrelR - 6, '#8b6a4a');
   if (changed) { drawLantern(ctx, 350, 595, '#7dd3fc', true, t); }
   // prop-shaped jar (diff colour)
-  ctx.fillStyle = changed ? '#4a8ac9' : '#c94a4a';
-  circle(ctx, 760, 410, 16, changed ? '#4a8ac9' : '#c94a4a');
-  ctx.fillStyle = '#f0e0c0'; circle(ctx, 760, 404, 10, '#f0e0c0');
+  if (changed) { ctx.fillStyle = '#4a8ac9'; rr(ctx, 740, 500, 40, 30, 4, '#4a8ac9'); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(742, 502, 8, 26); }
 }
 
 // ---------- scene: library ----------
