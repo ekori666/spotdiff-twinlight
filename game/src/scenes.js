@@ -111,11 +111,11 @@ function drawGarden(ctx, changed, t) {
   }
   // ground base
   ctx.fillStyle = grad(ctx, 0, 300, 0, 720, [[0, '#6fb86f'], [0.4, '#5e9a5e'], [1, '#3f7a3f']]);
-  ctx.fillRect(0, 300, FIELD.width, 420);
+  ctx.fillRect(0, 300, FIELD.width, 720);
   // grass texture patches
   for (let i = 0; i < 80; i++) {
     const gx = (i * 97) % FIELD.width;
-    const gy = 320 + (i * 41) % 360;
+    const gy = 320 + (i * 41) % 680;
     ctx.fillStyle = i % 2 ? '#7cc87c' : '#4f8a4f';
     ctx.fillRect(gx, gy, 3, 10);
     ctx.fillRect(gx + 2, gy + 3, 3, 8);
@@ -123,7 +123,7 @@ function drawGarden(ctx, changed, t) {
   // stone path
   ctx.fillStyle = '#c9b89a';
   ctx.beginPath();
-  ctx.moveTo(500, 300); ctx.lineTo(780, 300); ctx.lineTo(900, 720); ctx.lineTo(380, 720); ctx.closePath(); ctx.fill();
+  ctx.moveTo(500, 300); ctx.lineTo(780, 300); ctx.lineTo(980, 1020); ctx.lineTo(280, 1020); ctx.closePath(); ctx.fill();
   ctx.fillStyle = 'rgba(0,0,0,0.1)';
   for (let i = 0; i < 14; i++) ctx.fillRect(420 + i * 34, 320 + i * 28, 40, 5);
   // stepping stones
@@ -256,6 +256,17 @@ function drawGarden(ctx, changed, t) {
     ctx.strokeStyle = '#2b2b2b'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(bx - 9, by); ctx.quadraticCurveTo(bx, by - 7, bx + 9, by); ctx.stroke();
   }
+  // bench
+  ctx.fillStyle = '#8b6a4a'; rr(ctx, 100, 520, 150, 18, 6, '#8b6a4a');
+  ctx.fillStyle = '#6b4a2a'; ctx.fillRect(105, 538, 12, 40); ctx.fillRect(233, 538, 12, 40);
+  // birdbath
+  ctx.fillStyle = '#b8a88a'; circle(ctx, 1180, 520, 26, '#b8a88a'); ctx.fillStyle = '#8b6a4a'; ctx.fillRect(1174, 520, 12, 60);
+  ctx.fillStyle = '#7dd3fc'; circle(ctx, 1180, 518, 18, '#7dd3fc');
+  // varied bushes
+  ctx.fillStyle = '#2d7a3e'; circle(ctx, 90, 600, 40, '#2d7a3e'); circle(ctx, 120, 585, 30, '#3fa34d');
+  ctx.fillStyle = '#2d7a3e'; circle(ctx, 1080, 610, 46, '#2d7a3e'); circle(ctx, 1115, 592, 32, '#3fa34d');
+  // stones
+  ctx.fillStyle = '#b8a88a'; for (let i = 0; i < 6; i++) circle(ctx, 300 + i * 90, 640 + (i % 2) * 15, 10 + (i % 3) * 4, '#b8a88a');
   // trellis on ground
   ctx.fillStyle = '#6b4a2a'; ctx.fillRect(520, 290, 14, 100); ctx.fillRect(660, 290, 14, 100);
   ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = 3;
@@ -278,7 +289,7 @@ function drawKitchen(ctx, changed, t) {
   ctx.fillStyle = '#d9c9a8'; ctx.fillRect(0, 320, FIELD.width, 50);
   // floor
   ctx.fillStyle = grad(ctx, 0, 360, 0, 720, [[0, '#c9a87a'], [1, '#8b6a4a']]);
-  ctx.fillRect(0, 360, FIELD.width, 360);
+  ctx.fillRect(0, 360, FIELD.width, 660);
   ctx.fillStyle = 'rgba(0,0,0,0.08)';
   for (let i = 0; i < 12; i++) ctx.fillRect(i * 107, 360, 3, 360);
   for (let j = 0; j < 6; j++) { ctx.fillRect(0, 360 + j * 60, FIELD.width, 2); }
@@ -495,7 +506,7 @@ function drawMarket(ctx, changed, t) {
   ctx.fillStyle = '#4a4050'; ctx.fillRect(0, 260, FIELD.width, 14);
   // cobblestone texture
   ctx.fillStyle = 'rgba(0,0,0,0.18)';
-  for (let y = 280; y < 720; y += 22) for (let x = 0; x < FIELD.width; x += 28) ctx.fillRect(x + (y % 44 === 0 ? 0 : 14), y, 22, 3);
+  for (let y = 280; y < 1020; y += 22) for (let x = 0; x < FIELD.width; x += 28) ctx.fillRect(x + (y % 44 === 0 ? 0 : 14), y, 22, 3);
   // reflections
   ctx.fillStyle = 'rgba(255,209,102,0.12)'; for (let i = 0; i < 8; i++) ctx.fillRect(80 + i * 150, 260, 90, 460);
   // stalls large
@@ -513,6 +524,9 @@ function drawMarket(ctx, changed, t) {
     ctx.fillStyle = '#8b6a4a'; ctx.fillRect(sx, 410, sw, 24); ctx.fillStyle = '#6b4a2a'; ctx.fillRect(sx, 434, sw, 7);
     // shelves
     ctx.fillStyle = '#8b6a4a'; ctx.fillRect(sx + 10, 300, sw - 20, 7); ctx.fillRect(sx + 10, 345, sw - 20, 7);
+    // stall interior backdrop
+    ctx.fillStyle = '#b8a88a'; ctx.fillRect(sx + 10, 275, sw - 20, 115);
+    ctx.fillStyle = 'rgba(0,0,0,0.08)'; for (let k = 0; k < 4; k++) ctx.fillRect(sx + 12 + k * 52, 280, 44, 6);
     // goods: layered piles filling stall interior
     const gcols = ['#e05a4a', '#f2c94c', '#6ee7a8', '#7dd3fc', '#a86ae8', '#ff9a6a', '#ff9a6a'];
     // back row bowls
@@ -547,9 +561,6 @@ function drawMarket(ctx, changed, t) {
     ctx.fillStyle = '#fff'; rr(ctx, sx + sw / 2 - 44, 205, 88, 30, 6, '#fff');
     const labels = ['NOODLES', 'TEA', 'TOYS', 'FRUIT'];
     text(ctx, labels[i], sx + sw / 2, 214, 12, '#333', 'center', '800');
-    // stall interior backdrop
-    ctx.fillStyle = '#b8a88a'; ctx.fillRect(sx + 10, 275, sw - 20, 115);
-    ctx.fillStyle = 'rgba(0,0,0,0.08)'; for (let k = 0; k < 4; k++) ctx.fillRect(sx + 12 + k * 52, 280, 44, 6);
   }
   // lanterns (diff colour)
   for (let i = 0; i < 6; i++) {
@@ -564,7 +575,7 @@ function drawMarket(ctx, changed, t) {
     text(ctx, `Stall A${i + 1}`, 155 + i * 300, 285, 17, '#333', 'center');
     // small status dot (diff)
     const dotColor = (changed && i === 1) ? '#7dd3fc' : '#e05a4a';
-    circle(ctx, 205 + i * 300, 294, 6, dotColor);
+    circle(ctx, 120 + i * 300, 294, 6, dotColor);
     ctx.fillStyle = 'rgba(255,255,255,0.6)'; circle(ctx, 203 + i * 300, 292, 2, 'rgba(255,255,255,0.6)');
   }
   // arrow sign diff
@@ -844,12 +855,6 @@ function drawBottomBand(ctx, sceneId, changed, t) {
     // foreground table edge
     ctx.fillStyle = '#d9a066'; rr(ctx, 0, 760, FIELD.width, 40, 8, '#d9a066');
     ctx.fillStyle = '#a06a3a'; ctx.fillRect(0, 800, FIELD.width, 6);
-    // patterned rug
-    ctx.fillStyle = '#6a8ae8'; rr(ctx, 260, 760, 760, 180, 14, '#6a8ae8');
-    ctx.fillStyle = 'rgba(255,255,255,0.25)';
-    for (let i = 0; i < 8; i++) ctx.fillRect(290 + i * 90, 780, 60, 130);
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3;
-    ctx.strokeRect(275, 775, 730, 150);
     // chairs
     ctx.fillStyle = '#6b4a8a';
     rr(ctx, 180, 780, 60, 30, 6, '#6b4a8a'); rr(ctx, 1040, 780, 60, 30, 6, '#6b4a8a');
@@ -898,10 +903,13 @@ function drawBottomBand(ctx, sceneId, changed, t) {
     ctx.fillStyle = '#8b6a4a'; rr(ctx, 60, 820, 50, 40, 4, '#8b6a4a'); ctx.fillStyle = '#6b4a2a'; ctx.fillRect(60, 820, 50, 8);
     ctx.fillStyle = '#6b4a2a'; ctx.beginPath(); ctx.ellipse(180, 835, 22, 26, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#8b6a4a'; ctx.fillRect(158, 805, 44, 8);
-    // food cart edge
+    // food cart detailed
     ctx.fillStyle = '#c94a4a'; rr(ctx, 1080, 780, 180, 120, 10, '#c94a4a');
+    ctx.fillStyle = '#a03a3a'; ctx.fillRect(1080, 780, 180, 18);
     ctx.fillStyle = '#fff'; text(ctx, 'NOODLES', 1170, 830, 18, '#fff', 'center', '800');
     ctx.fillStyle = '#ffd166'; circle(ctx, 1170, 795, 12, '#ffd166');
+    ctx.fillStyle = '#6b4a2a'; rr(ctx, 1095, 880, 20, 20, 4, '#6b4a2a'); rr(ctx, 1245, 880, 20, 20, 4, '#6b4a2a');
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; for (let i = 0; i < 4; i++) circle(ctx, 1100 + i * 30, 810, 4, 'rgba(255,255,255,0.5)');
     if (!changed) { ctx.fillStyle = '#8b6a4a'; rr(ctx, 260, 810, 50, 40, 4, '#8b6a4a'); ctx.fillStyle = '#6b4a2a'; ctx.fillRect(260, 810, 50, 8); }
   } else if (sceneId === 'library') {
     // foreground rug
