@@ -5,15 +5,15 @@ export const LEVELS = [
     id: 'market', name: 'Lantern Night Market', par: 125,
     diffs: [
       { x: 600, y: 198, r: 32, type: 'recoloured' },  // lantern colour
-      { x: 420, y: 294, r: 14, type: 'recoloured' },  // status dot
+      { x: 200, y: 250, r: 14, type: 'recoloured' },  // status dot
       { x: 291, y: 380, r: 24, type: 'added' },       // goods count
       { x: 285, y: 830, r: 24, type: 'added' },       // extra crate
       { x: 480, y: 161, r: 22, type: 'recoloured' },  // flag colour
       { x: 642, y: 143, r: 30, type: 'flipped' },     // arrow direction
-      { x: 150, y: 200, r: 32, type: 'removed' },     // hanging sign
+            { x: 320, y: 155, r: 32, type: 'removed' },      // hanging sign
       { x: 910, y: 300, r: 50, type: 'moved' },       // stall crate
       { x: 1100, y: 500, r: 35, type: 'resized' },    // barrel
-      { x: 350, y: 600, r: 18, type: 'added' },       // foreground bag
+      { x: 350, y: 595, r: 38, type: 'added' },       // foreground lantern
       { x: 760, y: 420, r: 30, type: 'recoloured' },  // table cloth
     ],
   },
@@ -53,7 +53,7 @@ export const LEVELS = [
     id: 'beach', name: 'Beach at Sunset', par: 130,
     diffs: [
       { x: 540, y: 320, r: 100, type: 'recoloured' }, // umbrella colour
-      { x: 778, y: 346, r: 35, type: 'moved' },       // sail stripe
+      { x: 796, y: 346, r: 40, type: 'moved' },       // sail stripe
       { x: 1015, y: 215, r: 62, type: 'recoloured' }, // lighthouse light
       { x: 782, y: 518, r: 14, type: 'removed' },     // shell count
       { x: 900, y: 520, r: 26, type: 'recoloured' },  // crab colour

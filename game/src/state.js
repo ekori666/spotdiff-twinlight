@@ -133,7 +133,7 @@ export function createGameState() {
     state.score = Math.max(0, state.score - state.wrongPenaltyScore);
     state.shake = 0.3;
     state.wrongX = { x, y, panel, born: state.t };
-    state.floats.push({ x, y: y - 30, text: '+5s', start: state.t, color: '#ff6b7a', panel });
+    state.floats.push({ x, y: y - 44, text: '+5s', start: state.t, color: '#ff3b4a', panel });
   }
 
   function useHint() {
